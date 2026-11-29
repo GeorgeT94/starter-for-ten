@@ -61,6 +61,10 @@ figcaption{font-size:.85rem;color:var(--mute);margin-top:6px}
 .lbt tr.me td{background:var(--soft);font-weight:700}
 .alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink);margin-left:10px}
 .nav a{color:var(--ink);text-decoration:none}
+.nav .acct{margin-left:auto;white-space:nowrap;max-width:40vw;overflow:hidden;text-overflow:ellipsis}
+.acc{display:grid;gap:10px;max-width:420px;margin:14px 0}
+.acc p{margin:0}
+@media (max-width:480px){.nav div{gap:12px;font-size:.88rem}}
 .nav a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 a.go{display:inline-block;text-decoration:none}
 .arch{border-top:3px solid var(--rule)}
@@ -107,6 +111,14 @@ function shuf(a,rf){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r
 function keyN(k){var p=k.split("-");return Math.floor(Date.UTC(+p[0],+p[1]-1,+p[2])/864e5)}
 var PV=null;try{var qp=new URLSearchParams(location.search||"");if(/^\d{4}-\d{2}-\d{2}$/.test(qp.get("date")||""))PV={date:qp.get("date"),key:qp.get("key")||""}}catch(e){}
 function pv(){return !!PV&&KEY===PV.date}
+var AU={on:false,sb:null,user:null,prof:null,google:false};
+function loadAuth(){return fetch("/api/config",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(c){if(!c||!c.enabled)return;
+return new Promise(function(ok,no){var sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)}).then(function(){
+AU.sb=window.supabase.createClient(c.url,c.key,{auth:{flowType:"pkce",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});AU.google=!!c.google;AU.on=true;
+AU.sb.auth.onAuthStateChange(function(ev,se){AU.user=se&&se.user||null;if(!AU.user)AU.prof=null;setTimeout(afterAuth,0)});nav()})}).catch(function(){})}
+function afterAuth(){nav();if(!AU.user){if(VIEW==="acct"||(st&&!st.started&&(VIEW==="game"||VIEW==="play")))render();return}
+api("GET",null,"?me=1").then(function(j){AU.prof=j.profile||null}).catch(function(){}).then(function(){nav();if(VIEW==="acct"||(st&&!st.started&&(VIEW==="game"||VIEW==="play")))render()})}
+function claim(u,c){return api("POST",{action:"profile",username:u,university:c}).then(function(j){AU.prof=j.profile;nav();return j.profile})}
 var QC={},LIVE="",KEY="",now,dayN,DAY,today,st,VIEW="game",RT=0;
 function qapi(q){return fetch("/api/questions"+q,{cache:"no-store"}).catch(function(){throw new Error("The questions couldn’t be loaded. Check your connection and try again.")}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||"The questions couldn’t be loaded. Please try again.");return j})})}
 function applyDay(d){clearTimeout(adv);KEY=d.d;var p=d.d.split("-");now=new Date(+p[0],+p[1]-1,+p[2]);dayN=keyN(d.d);DAY=d;
@@ -123,6 +135,7 @@ for(var k=0;k<4;k++){var td=el("td"),bx=el("span","box"+(L[k]===1?" ok":L[k]===0
 bx.textContent=L[k]===1?"✓":L[k]===0?"✗":"";if(k>0&&L[0]===0)bx.style.opacity=".35";td.appendChild(bx);tr.appendChild(td)}b.appendChild(tr)});t.appendChild(b)}
 function pvBar(){var b=document.getElementById("pvbar"),on=pv()&&(VIEW==="game"||VIEW==="play");b.hidden=!on;if(on)b.textContent="Preview mode: "+now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+". Nothing is saved and no score is sent to the leaderboard."}
 function render(){var S=document.getElementById("stage"),bd=document.getElementById("board");S.innerHTML="";pvBar();
+if(VIEW==="acct"){bd.hidden=true;return acctView(S)}
 if(VIEW==="lb"){bd.hidden=true;return lbView(S)}
 if(VIEW==="archive"){bd.hidden=true;return archiveView(S)}
 bd.hidden=!st.started;
@@ -133,8 +146,8 @@ var set=today[st.r],q=cur();
 S.appendChild(el("p","tag",st.step===0?"Starter for ten. "+DAY.sub+". Round "+(st.r+1)+" of 3":"Bonus "+st.step+" of 3 on "+set.t+". Five points"));
 S.appendChild(el("p","q",q.q));
 if(q.img){var f=el("figure"),im=el("img");im.src=q.img;im.alt=q.alt||"Picture for this question";f.appendChild(im);if(q.cap)f.appendChild(el("figcaption","",q.cap));S.appendChild(f)}
-if(q.audio){var sw=el("div","snd"),au=el("audio"),sn=el("p","sn","Press play to listen. You can replay it as often as you like.");au.controls=true;au.preload="none";au.src=q.audio;au.setAttribute("aria-label","Audio extract for this question");
-au.onerror=function(){sn.textContent="The audio couldn’t be loaded, but you can still have a guess."};sw.appendChild(au);sw.appendChild(sn);S.appendChild(sw)}
+if(q.audio){var sw=el("div","snd"),au=el("audio"),sn=el("p","sn","Press play to hear the first 15 seconds. You can replay it as often as you like.");au.controls=true;au.preload="none";au.src=q.audio.split("#")[0]+"#t=0,15";au.setAttribute("aria-label","Audio extract for this question");
+var CAP=15,stop=function(){au.pause();try{au.currentTime=0}catch(e){}};au.addEventListener("timeupdate",function(){if(au.currentTime>=CAP)stop()});au.addEventListener("seeking",function(){if(au.currentTime>CAP)try{au.currentTime=0}catch(e){}});au.addEventListener("play",function(){if(au.currentTime>=CAP)try{au.currentTime=0}catch(e){}});au.onerror=function(){sn.textContent="The audio couldn’t be loaded, but you can still have a guess."};sw.appendChild(au);sw.appendChild(sn);S.appendChild(sw)}
 var opts=shuf([q.a].concat(q.w),rng(dayN*101+st.r*10+st.step+1)),box=el("div","opts"),fb=st.phase==="fb";
 opts.forEach(function(o,i){var b=el("button","opt");b.type="button";b.appendChild(el("i","","ABCD"[i]));b.appendChild(el("span","",o));
 if(fb){b.disabled=true;if(o===q.a)b.className+=" ok";else if(o===st.last.pick)b.className+=" bad";else b.className+=" dim"}
@@ -166,7 +179,7 @@ else if(e.key==="Escape"){close()}};
 ul.onmousedown=function(e){e.preventDefault()};
 w.appendChild(inp);w.appendChild(ul);
 return{wrap:w,get:function(){var v=unorm(inp.value.trim());return UNI_ALL.filter(function(n){return unorm(n)===v})[0]||""}}}
-function intro(S){var arch=KEY!==LIVE||pv(),prof={};try{prof=JSON.parse(localStorage.getItem("uc:profile"))||{}}catch(e){}
+function intro(S){var arch=KEY!==LIVE||pv(),prof={};try{prof=JSON.parse(localStorage.getItem("uc:profile"))||{}}catch(e){}if(AU.user&&AU.prof)prof={u:AU.prof.u,c:AU.prof.c};
 S.appendChild(el("p","kick",now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+(pv()?" \u00b7 Preview":arch?" \u00b7 Archive":"")));
 S.appendChild(el("h2","",DAY.n));
 var lv=el("p","lvl");lv.appendChild(el("span","","Quiz No. "+DAY.no+" \u00b7 Difficulty: "+LV[DAY.lv-1]));lv.appendChild(el("span","dots"," "+dots(DAY.lv)));S.appendChild(lv);
@@ -176,11 +189,16 @@ if(!arch){var f=el("div","lbf"),l1=el("label","","Username");un=el("input");un.t
 var l2=el("label","","University or college");sel=combo(prof.c);l2.appendChild(sel.wrap);f.appendChild(l2);S.appendChild(f)}
 S.appendChild(msg);
 var b=el("button","go","Begin");
-b.onclick=function(){if(!arch){var u=un.value.trim().replace(/\s+/g," ");if(u.length<2){msg.textContent="Please enter a username of at least two characters.";return}var cv=sel.get();if(!cv){msg.textContent="Please choose your university or college from the list. Start typing to search.";return}
-st.prof={u:u,c:cv};try{localStorage.setItem("uc:profile",JSON.stringify(st.prof))}catch(e){}}
-st.started=true;st.t0=Date.now();save();render()};
+function go1(){st.started=true;st.t0=Date.now();save();render()}
+b.onclick=function(){if(arch){go1();return}var u=un.value.trim().replace(/\s+/g," ");if(u.length<2){msg.textContent="Please enter a username of at least two characters.";return}var cv=sel.get();if(!cv){msg.textContent="Please choose your university or college from the list. Start typing to search.";return}
+function ok(){st.prof={u:u,c:cv};try{localStorage.setItem("uc:profile",JSON.stringify(st.prof))}catch(e){}go1()}
+msg.textContent="";b.disabled=true;
+if(AU.user){claim(u,cv).then(function(){ok()}).catch(function(e){b.disabled=false;msg.textContent=e.message})}
+else{api("GET",null,"?name="+encodeURIComponent(u)).then(function(j){if(j.taken){b.disabled=false;msg.textContent="That username belongs to a registered player. Please choose a different one.";return}ok()}).catch(function(){ok()})}};
+if(AU.on&&!AU.user&&!arch){var sg=el("p","foot","");sg.appendChild(document.createTextNode("Playing as a guest. "));var sa=el("a","","Sign in (optional)");sa.href="#account";sg.appendChild(sa);sg.appendChild(document.createTextNode(" to keep your username on every device and reserve it."));S.appendChild(sg)}
 S.appendChild(b)}
-function api(method,body){return fetch("/api/leaderboard",{method:method,headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined}).catch(function(){throw new Error("The leaderboard isn\u2019t available right now.")}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||"The leaderboard isn\u2019t available right now.");return j})})}
+function hdr(){var h={};if(!(AU.sb&&AU.user))return Promise.resolve(h);return AU.sb.auth.getSession().then(function(r){var x=r.data&&r.data.session;if(x)h.Authorization="Bearer "+x.access_token;return h}).catch(function(){return h})}
+function api(method,body,q){return hdr().then(function(h){if(body)h["Content-Type"]="application/json";return fetch("/api/leaderboard"+(q||""),{method:method,headers:h,body:body?JSON.stringify(body):undefined})}).catch(function(){throw new Error("The leaderboard isn\u2019t available right now.")}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||"The leaderboard isn\u2019t available right now.");return j})})}
 function showLB(box,prof){box.appendChild(el("h3","lbh","This week\u2019s leaderboard"));
 var info=el("p","foot","Loading\u2026");box.appendChild(info);
 api("GET").then(function(d){var wk=new Date(d.week+"T00:00:00Z");
@@ -190,8 +208,28 @@ var t=el("table","board lbt"),h=el("thead"),hr=el("tr");["#","Player","Universit
 var tb=el("tbody");d.players.forEach(function(p,i){var mine=prof&&p.username.toLowerCase()===(prof.u||"").toLowerCase()&&p.university===(prof.c||"");
 if(i<20||mine){var tr=el("tr",mine?"me":"");[i+1,p.username,p.university,p.total].forEach(function(x){tr.appendChild(el("td","",String(x)))});tb.appendChild(tr)}});
 t.appendChild(tb);box.appendChild(t)}).catch(function(e){info.textContent=e.message})}
-function lbView(S){var prof=st&&st.prof;if(!prof){try{prof=JSON.parse(localStorage.getItem("uc:profile"))}catch(e){}}
+function lbView(S){var prof=(AU.user&&AU.prof)||(st&&st.prof);if(!prof){try{prof=JSON.parse(localStorage.getItem("uc:profile"))}catch(e){}}
 var box=el("div","lbx");S.appendChild(box);showLB(box,prof)}
+function acctView(S){S.appendChild(el("p","kick","Account"));
+if(!AU.on){S.appendChild(el("h2","","Accounts"));S.appendChild(el("p","stand","Sign-in isn\u2019t available right now. You can still play as a guest."));var bk=el("a","go","Back to today\u2019s game");bk.href="#game";S.appendChild(bk);return}
+if(!AU.user){S.appendChild(el("h2","","Sign in"));
+S.appendChild(el("p","stand","You don\u2019t need an account to play. Signing in is optional: it keeps your username and university on every device and reserves your username on the leaderboard."));
+var f=el("div","acc"),l=el("label","","Email address"),em=el("input");em.type="email";em.autocomplete="email";l.appendChild(em);var lf=el("div","lbf");lf.appendChild(l);f.appendChild(lf);
+var m=el("p","lbm",""),b=el("button","go","Email me a sign-in link");b.style.marginTop="0";
+b.onclick=function(){var v=em.value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){m.className="lbm";m.textContent="Please enter a valid email address.";return}
+b.disabled=true;m.className="lbm";m.textContent="";AU.sb.auth.signInWithOtp({email:v,options:{emailRedirectTo:location.origin}}).then(function(r){b.disabled=false;if(r.error){m.textContent="We couldn\u2019t send the link. Please try again in a minute.";return}m.className="foot";m.textContent="Check your inbox for the link, and open it in this browser."})};
+f.appendChild(b);f.appendChild(m);
+if(AU.google){var g=el("button","go alt","Continue with Google");g.style.marginLeft="0";g.style.marginTop="0";g.onclick=function(){AU.sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin}})};f.appendChild(g)}
+S.appendChild(f);var gb=el("a","","Continue as a guest");gb.href="#game";var fp=el("p","foot","");fp.appendChild(gb);S.appendChild(fp);return}
+S.appendChild(el("h2","","Your account"));
+S.appendChild(el("p","stand","Signed in as "+(AU.user.email||"your account")+"."));
+var pf=el("div","acc lbf"),l1=el("label","","Username"),un=el("input");un.type="text";un.maxLength=20;un.autocomplete="off";un.value=AU.prof?AU.prof.u:"";l1.appendChild(un);pf.appendChild(l1);
+var l2=el("label","","University or college"),sel=combo(AU.prof&&AU.prof.c);l2.appendChild(sel.wrap);pf.appendChild(l2);
+var pm=el("p","lbm",""),sv=el("button","go","Save"),so=el("button","go alt","Sign out");sv.style.marginTop="0";so.style.marginLeft="0";so.style.marginTop="0";
+sv.onclick=function(){var u=un.value.trim().replace(/\s+/g," "),cv=sel.get();pm.className="lbm";if(u.length<2){pm.textContent="Please enter a username of at least two characters.";return}if(!cv){pm.textContent="Please choose your university or college from the list.";return}
+sv.disabled=true;pm.textContent="";claim(u,cv).then(function(){sv.disabled=false;pm.className="foot";pm.textContent="Saved."}).catch(function(e){sv.disabled=false;pm.textContent=e.message})};
+so.onclick=function(){so.disabled=true;AU.sb.auth.signOut().then(function(){location.hash="game"})};
+pf.appendChild(pm);pf.appendChild(sv);pf.appendChild(so);S.appendChild(pf)}
 function archiveView(S){S.appendChild(el("p","kick","Archive"));S.appendChild(el("h2","","Past quizzes"));
 var box=el("div"),tok=RT;S.appendChild(box);box.appendChild(el("p","stand","Loading…"));
 qapi("?list=1").then(function(r){if(tok!==RT)return;box.innerHTML="";var ks=r.days;
@@ -204,14 +242,15 @@ l.appendChild(el("b","",x.n));l.appendChild(el("span","",dt.toLocaleDateString("
 a.appendChild(l);a.appendChild(el("span","ares",sv&&sv.done?sv.score+" / 75":sv&&sv.started?"In progress":"Play"));list.appendChild(a)});
 box.appendChild(list)}).catch(function(e){if(tok===RT){box.innerHTML="";box.appendChild(el("p","lbm",e.message))}})}
 function nav(){var n=document.getElementById("navin");n.innerHTML="";
-[["#game","Today\u2019s game",VIEW==="game"],["#archive","Archive",VIEW==="archive"||VIEW==="play"],["#leaderboard","Leaderboard",VIEW==="lb"]].forEach(function(x){var a=el("a",x[2]?"on":"",x[1]);a.href=x[0];if(x[2])a.setAttribute("aria-current","page");n.appendChild(a)})}
-function setView(){var h=(location.hash||"").slice(1),m=/^archive-(\d{4}-\d{2}-\d{2})$/.exec(h);VIEW=h==="leaderboard"?"lb":h==="archive"?"archive":m?"play":"game";return m?m[1]:""}
+[["#game","Today\u2019s game",VIEW==="game"],["#archive","Archive",VIEW==="archive"||VIEW==="play"],["#leaderboard","Leaderboard",VIEW==="lb"]].forEach(function(x){var a=el("a",x[2]?"on":"",x[1]);a.href=x[0];if(x[2])a.setAttribute("aria-current","page");n.appendChild(a)});
+if(AU.on){var on=VIEW==="acct",ac=el("a","acct"+(on?" on":""),AU.user?(AU.prof?AU.prof.u:"Account"):"Sign in");ac.href="#account";if(on)ac.setAttribute("aria-current","page");n.appendChild(ac)}}
+function setView(){var h=(location.hash||"").slice(1),m=/^archive-(\d{4}-\d{2}-\d{2})$/.exec(h);VIEW=h==="account"?"acct":h==="leaderboard"?"lb":h==="archive"?"archive":m?"play":"game";return m?m[1]:""}
 function say(t){document.getElementById("board").hidden=true;var S=document.getElementById("stage");S.innerHTML="";S.appendChild(el("p","stand",t))}
 function fail(e){say("");var S=document.getElementById("stage");S.appendChild(el("p","lbm",e.message));var b=el("button","go","Try again");b.onclick=function(){route()};S.appendChild(b)}
 function route(){clearTimeout(adv);var tok=++RT,arch=setView();nav();window.scrollTo(0,0);
 if(!LIVE){say("Loading today’s quiz…");return qapi("").then(function(d){LIVE=d.today;QC[d.d]=d;if(tok===RT)go(tok,arch)}).catch(function(e){if(tok===RT)fail(e)})}
 go(tok,arch)}
-function go(tok,arch){if(VIEW==="lb"||VIEW==="archive")return render();
+function go(tok,arch){if(VIEW==="lb"||VIEW==="archive"||VIEW==="acct")return render();
 var want=VIEW==="play"?arch:(PV?PV.date:LIVE);
 if(VIEW==="play"&&!(want<LIVE)){location.hash="archive";return}
 if(KEY===want&&DAY)return render();
@@ -249,7 +288,7 @@ if(KEY!==LIVE||pv())return;
 var m=el("p","foot","");S.appendChild(m);
 function tick(){var n=new Date(),nx=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.floor((nx-n)/1000);m.textContent="Next challenge in "+Math.floor(s/3600)+"h "+String(Math.floor(s%3600/60)).padStart(2,"0")+"m."}
 tick();setInterval(tick,30000)}
-window.addEventListener("hashchange",route);route();
+window.addEventListener("hashchange",route);route();loadAuth();
 </script>
 </body>
 </html>

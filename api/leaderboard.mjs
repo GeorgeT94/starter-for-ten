@@ -232,12 +232,77 @@ async function init() {
   ALLOWED = new Set(ALL);
 }
 
+// ---- optional accounts (Supabase Auth) -------------------------------------------------------
+// A signed-in request carries "Authorization: Bearer <token>". The token is checked with Supabase.
+// Registered players get a reserved, unique username (Redis hash "names": lowercase name -> user id)
+// and a saved profile (Redis key "prof:<user id>") that follows them across devices.
+const SB_URL = () => String(process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "");
+const SB_KEY = () =>
+  process.env.SUPABASE_ANON_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  process.env.SUPABASE_PUBLISHABLE_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  "";
+
+// null = guest (no token), false = token present but not valid, object = signed-in player
+async function authUser(req) {
+  const m = /^Bearer\s+(.+)$/i.exec(String((req.headers && req.headers.authorization) || ""));
+  if (!m) return null;
+  const url = SB_URL(), key = SB_KEY();
+  if (!url || !key) return false;
+  try {
+    const r = await fetch(url + "/auth/v1/user", { headers: { apikey: key, Authorization: "Bearer " + m[1] } });
+    if (!r.ok) return false;
+    const u = await r.json();
+    return u && u.id ? { id: String(u.id) } : false;
+  } catch (e) {
+    return false;
+  }
+}
+
+const fail = (status, error) => Object.assign(new Error(error), { status, error });
+
+async function getProfile(id) {
+  const v = await redis.get("prof:" + id);
+  return v ? parse(v) : null;
+}
+
+async function claimProfile(id, u, c) {
+  if (u.length < 2) throw fail(400, "Please enter a username of at least two characters.");
+  if (!ALLOWED.has(c)) throw fail(400, "Please choose a university from the list.");
+  const lower = u.toLowerCase();
+  const won = await redis.hsetnx("names", lower, id);
+  if (!won) {
+    const owner = await redis.hget("names", lower);
+    if (String(owner) !== id) throw fail(409, "That username is taken by another registered player. Please choose a different one.");
+  }
+  const old = await getProfile(id);
+  if (old && old.u.toLowerCase() !== lower) {
+    const o = await redis.hget("names", old.u.toLowerCase());
+    if (String(o) === id) await redis.hdel("names", old.u.toLowerCase());
+  }
+  const prof = { u, c };
+  await redis.set("prof:" + id, JSON.stringify(prof));
+  return prof;
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   try {
     await init();
+    const q = req.query || {};
 
     if (req.method === "GET") {
+      if (q.me !== undefined || q.name !== undefined) {
+        const a = await authUser(req);
+        if (q.me !== undefined) {
+          if (!a) return res.status(401).json({ error: "Please sign in again." });
+          return res.status(200).json({ profile: await getProfile(a.id) });
+        }
+        const lower = clean(q.name, 20).toLowerCase();
+        const owner = lower ? await redis.hget("names", lower) : null;
+        return res.status(200).json({ taken: !!owner && !(a && String(owner) === a.id) });
+      }
       const week = weekStart(ukToday());
       const raw = (await redis.hgetall("lb:" + week)) || {};
       const players = Object.values(raw)
@@ -262,13 +327,16 @@ export default async function handler(req, res) {
       const b = req.body || {};
       const u = clean(b.username, 20);
       const c = String(b.university || "");
+      const a = await authUser(req);
+      if (a === false) return res.status(401).json({ error: "Your sign-in has expired. Please sign in again." });
+
+      if (b.action === "profile") {
+        if (!a) return res.status(401).json({ error: "Please sign in first." });
+        return res.status(200).json({ profile: await claimProfile(a.id, u, c) });
+      }
+
       const score = Number(b.score);
       const date = String(b.date || "");
-
-      if (u.length < 2)
-        return res.status(400).json({ error: "Please enter a username." });
-      if (!ALLOWED.has(c))
-        return res.status(400).json({ error: "Please choose a university from the list." });
       if (!Number.isInteger(score) || score < 0 || score > 75 || score % 5 !== 0)
         return res.status(400).json({ error: "Invalid score." });
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date))
@@ -276,18 +344,36 @@ export default async function handler(req, res) {
       const diff =
         Math.abs(new Date(date + "T00:00:00Z") - new Date(ukToday() + "T00:00:00Z")) / DAY;
       if (!(diff <= 1))
-        return res.status(400).json({ error: "That quiz date isn’t valid." });
+        return res.status(400).json({ error: "That quiz date isn\u2019t valid." });
+
+      let name, uni, field;
+      if (a) {
+        // signed in: the saved profile is used (created from this request if there isn't one yet)
+        const prof = (await getProfile(a.id)) || (await claimProfile(a.id, u, c));
+        name = prof.u;
+        uni = prof.c;
+        field = "id:" + a.id;
+      } else {
+        if (u.length < 2)
+          return res.status(400).json({ error: "Please enter a username." });
+        if (!ALLOWED.has(c))
+          return res.status(400).json({ error: "Please choose a university from the list." });
+        if (await redis.hget("names", u.toLowerCase()))
+          return res.status(409).json({ error: "That username belongs to a registered player. Please choose a different one." });
+        name = u;
+        uni = c;
+        field = (u + "|" + c).toLowerCase();
+      }
 
       const key = "lb:" + weekStart(date);
-      const field = (u + "|" + c).toLowerCase();
       const cur = await redis.hget(key, field);
-      const p = cur ? parse(cur) : { u, c, days: {} };
+      const p = cur ? parse(cur) : { u: name, c: uni, days: {} };
 
       // first submission for a given day counts; later ones are ignored
       if (p.days[date] === undefined) {
         p.days[date] = score;
-        p.u = u;
-        p.c = c;
+        p.u = name;
+        p.c = uni;
         await redis.hset(key, { [field]: JSON.stringify(p) });
         await redis.expire(key, 60 * 60 * 24 * 28);
       }
@@ -297,8 +383,9 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ error: "Method not allowed." });
   } catch (e) {
+    if (e && e.status) return res.status(e.status).json({ error: e.error });
     console.error("leaderboard error:", e);
-    const body = { error: "The leaderboard isn’t set up correctly yet." };
+    const body = { error: "The leaderboard isn\u2019t set up correctly yet." };
     if (req.query && req.query.debug === "1") body.detail = String(e && e.message);
     return res.status(500).json(body);
   }
