@@ -380,7 +380,29 @@ function quizFor(date, key) {
   };
 }
 
-export default function handler(req, res) {
+// ---- the archive needs a sign-in (only enforced once Supabase sign-in is set up) ---------------
+const SB_URL = () => String(process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "");
+const SB_KEY = () =>
+  process.env.SUPABASE_ANON_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  process.env.SUPABASE_PUBLISHABLE_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  "";
+async function signedIn(req) {
+  const m = /^Bearer\s+(.+)$/i.exec(String((req.headers && req.headers.authorization) || ""));
+  if (!m) return false;
+  try {
+    const r = await fetch(SB_URL() + "/auth/v1/user", { headers: { apikey: SB_KEY(), Authorization: "Bearer " + m[1] } });
+    if (!r.ok) return false;
+    const u = await r.json();
+    return !!(u && u.id);
+  } catch (e) {
+    return false;
+  }
+}
+const authOn = () => !!(SB_URL() && SB_KEY());
+
+export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
@@ -388,6 +410,12 @@ export default function handler(req, res) {
   }
   const today = ukToday();
   const query = req.query || {};
+
+  const previewKey0 = process.env.PREVIEW_KEY || "";
+  const isPreview = previewKey0 !== "" && query.key !== undefined && safeEq(query.key, previewKey0);
+  const wantsArchive = !!query.list || (validDate(String(query.date || "")) && String(query.date) < today);
+  if (wantsArchive && authOn() && !isPreview && !(await signedIn(req)))
+    return res.status(401).json({ error: "Sign in to play the archive.", code: "login" });
 
   if (query.list) {
     const days = DAYS.filter((x) => x.d < today)
