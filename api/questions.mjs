@@ -4,6 +4,12 @@
 // GET /api/questions?date=YYYY-MM-DD   an earlier quiz (never a future one)
 // GET /api/questions?list=1       the archive: every earlier scheduled quiz, newest first
 //
+// PREVIEW (for you, not players): set a PREVIEW_KEY environment variable in the Vercel project
+// settings, then add &key=<that value> to a request for a future date, e.g.
+//   /api/questions?date=2026-12-07&key=<PREVIEW_KEY>
+// The game page does this for you: open  /?date=2026-12-07&key=<PREVIEW_KEY>
+// Without the key, future days are refused. If PREVIEW_KEY isn't set, preview is off.
+//
 // Self-contained: no other project files needed. ESM (.mjs), so it works whatever
 // your package.json "type" is.
 //
@@ -11,6 +17,16 @@
 // redeploy. Each question is [question, correct answer, wrong, wrong, wrong].
 // lv is the difficulty: 1 Easy, 2 Medium, 3 Hard, 4 Very hard.
 // If the schedule runs out, the quizzes start again from the first day.
+//
+// PICTURES AND SOUNDS: any question can carry an optional sixth item, an object:
+//   ["Listen to the extract. From which opera...?", "Pagliacci", "wrong", "wrong", "wrong",
+//    { audio: "media/2026-12-07/opera-1.mp3" }]
+// Supported keys: audio, img, alt (picture description for screen readers), cap (caption).
+// A value starting with http(s):// is used as it is. Anything else is joined onto the
+// MEDIA_BASE_URL environment variable (your blob store's public address, set in the Vercel
+// project settings). If that isn't set, it's served from your own site, so a file at
+// public/media/x.mp3 is "media/x.mp3". Don't put the answer in a file name: the names are
+// visible to anyone who opens the page's network tab.
 
 const DAYS = [
   {
@@ -288,7 +304,38 @@ const DAYS = [
       ] },
     ],
   },
+  {
+    d: "2026-12-07", n: "Arias and Antarctica", lv: 2, sub: "Name the playwright",
+    s: [
+      ["Written in 1895 and subtitled ‘A Trivial Comedy for Serious People’, ‘The Importance of Being Earnest’ is the work of which Irish playwright?", "Oscar Wilde", "George Bernard Shaw", "Samuel Beckett", "J. M. Synge"],
+      ["First performed in Paris in 1953 and written in French, ‘Waiting for Godot’ was the work of which writer, who won the Nobel Prize in Literature in 1969?", "Samuel Beckett", "Harold Pinter", "Eugène Ionesco", "Tom Stoppard"],
+      ["Premiered at the Royal Court Theatre in 1956 and giving rise to the label ‘angry young men’, ‘Look Back in Anger’ was written by which playwright?", "John Osborne", "Arnold Wesker", "Harold Pinter", "Tom Stoppard"],
+    ],
+    r: [
+      { t: "Opera: name the work", b: [
+        ["Listen to the extract. From which opera, first performed in Milan in 1892, does this tenor aria come?", "Pagliacci", "Cavalleria rusticana", "La bohème", "Tosca", {"audio": "media/2026-12-07/opera-1.mp3"}],
+        ["Listen to the extract. From which opera, first performed in Venice in 1851, does this tenor aria come?", "Rigoletto", "Il trovatore", "La traviata", "Nabucco", {"audio": "media/2026-12-07/opera-2.mp3"}],
+        ["Listen to the extract. From which opera, first performed in Milan in 1832, does this tenor aria come?", "L’elisir d’amore", "Don Pasquale", "Lucia di Lammermoor", "La sonnambula", {"audio": "media/2026-12-07/opera-3.mp3"}],
+      ] },
+      { t: "Ancient Egypt", b: [
+        ["Discovered by Howard Carter in November 1922, the tomb of which pharaoh in the Valley of the Kings yielded a golden funerary mask?", "Tutankhamun", "Ramesses II", "Akhenaten", "Khufu"],
+        ["Found in 1799 near the Mediterranean port of Rashid, which stone, inscribed with a decree in hieroglyphic, Demotic and Greek, allowed Champollion to decipher hieroglyphs in the 1820s?", "The Rosetta Stone", "The Palette of Narmer", "The Behistun Inscription", "The Moabite Stone"],
+        ["The Ptolemaic dynasty ended with the death of Cleopatra VII in 30 BC, after which Egypt became a province of which state?", "The Roman Empire", "The Persian Empire", "The Seleucid Empire", "The Kingdom of Kush"],
+      ] },
+      { t: "Polar exploration", b: [
+        ["Reaching the South Pole on 14 December 1911, which Norwegian explorer beat Robert Falcon Scott’s party by about five weeks?", "Roald Amundsen", "Otto Sverdrup", "Ernest Shackleton", "Carsten Borchgrevink"],
+        ["Led by Ernest Shackleton on the Imperial Trans-Antarctic Expedition, which ship was crushed by pack ice in the Weddell Sea in 1915?", "Endurance", "Discovery", "Terra Nova", "Nimrod"],
+        ["Awarded the Nobel Peace Prize in 1922 for his work on behalf of refugees, which Norwegian explorer led the first crossing of the Greenland ice cap in 1888?", "Fridtjof Nansen", "Knud Rasmussen", "Robert Peary", "Thor Heyerdahl"],
+      ] },
+    ],
+  },
 ];
+
+import { timingSafeEqual } from "node:crypto";
+const safeEq = (a, b) => {
+  const x = Buffer.from(String(a)), y = Buffer.from(String(b));
+  return x.length === y.length && timingSafeEqual(x, y);
+};
 
 const FIRST = "2026-11-26"; // quiz No. 1
 const MS_DAY = 864e5;
@@ -300,7 +347,17 @@ const quizNo = (s) => dayNum(s) - dayNum(FIRST) + 1;
 const validDate = (s) =>
   /^\d{4}-\d{2}-\d{2}$/.test(s) &&
   new Date(s + "T00:00:00Z").toISOString().slice(0, 10) === s;
-const norm = ([q, a, ...w]) => ({ q, a, w });
+const MEDIA_BASE = String(process.env.MEDIA_BASE_URL || "").replace(/\/+$/, "");
+const mediaUrl = (u) =>
+  /^https?:\/\//i.test(u) ? u : (MEDIA_BASE || "") + "/" + String(u).replace(/^\/+/, "");
+function norm([q, a, w1, w2, w3, m]) {
+  const o = { q, a, w: [w1, w2, w3] };
+  if (m && m.audio) o.audio = mediaUrl(m.audio);
+  if (m && m.img) o.img = mediaUrl(m.img);
+  if (m && m.alt) o.alt = m.alt;
+  if (m && m.cap) o.cap = m.cap;
+  return o;
+}
 
 function quizFor(date) {
   let D = DAYS.find((x) => x.d === date);
@@ -334,7 +391,9 @@ export default function handler(req, res) {
 
   const date = query.date ? String(query.date) : today;
   if (!validDate(date)) return res.status(400).json({ error: "Invalid date." });
-  if (date > today)
+  const previewKey = process.env.PREVIEW_KEY || "";
+  const preview = previewKey !== "" && query.key !== undefined && safeEq(query.key, previewKey);
+  if (date > today && !preview)
     return res.status(403).json({ error: "That quiz isn\u2019t available yet." });
   if (date < FIRST)
     return res.status(404).json({ error: "There\u2019s no quiz for that date." });
