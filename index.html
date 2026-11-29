@@ -130,6 +130,7 @@ a.go{display:inline-flex;align-items:center;text-decoration:none}
 .rrow span{display:flex;gap:var(--sp1)}
 .rbtns{display:flex;gap:var(--sp3);justify-content:center;flex-wrap:wrap;margin-top:var(--sp4)}
 .rbtns .go,.rbtns .alt{margin:0}
+.rcard .lbx{margin-top:var(--sp4);padding-top:var(--sp3);border-top:1px solid var(--line)}.rcard .lbx .go{margin-top:var(--sp2)}.rcard .lbx .foot{margin:0 0 var(--sp2)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp2);margin:0 0 var(--sp5);text-align:center}
 .stat{border:1px solid var(--line);border-radius:0;background:var(--card);padding:var(--sp3) var(--sp1)}
 .stat b{display:block;font:700 var(--fs-xl)/1.1 var(--serif);color:var(--accent)}
@@ -231,7 +232,7 @@ function render(){var S=document.getElementById("stage"),bd=document.getElementB
 if(VIEW==="acct"){bd.hidden=true;return acctView(S)}
 if(VIEW==="lb"){bd.hidden=true;return lbView(S)}
 if(VIEW==="archive"){bd.hidden=true;return archiveView(S)}
-bd.hidden=!st.done;
+bd.hidden=true;
 if(!st.started){LQ="";return intro(S)}
 var qk=KEY+"|"+st.r+"|"+st.step+"|"+(st.done?1:0);S.setAttribute("data-fade",qk!==LQ?"1":"0");LQ=qk;
 board();
@@ -319,7 +320,7 @@ t.appendChild(tb);box.appendChild(t)}).catch(function(e){if(tab===LBT)info.textC
 function lbView(S){var prof=null;if(AU.user)prof=AU.prof;else{prof=st&&st.prof;if(!prof){try{prof=JSON.parse(localStorage.getItem("uc:profile"))}catch(e){}}}
 if(AU.user&&!AU.pl){S.appendChild(el("p","stand","Loading\u2026"));return}
 if(!prof||!prof.u){S.appendChild(el("p","kick","Leaderboard"));S.appendChild(el("h2","","Join to see the rankings"));S.appendChild(el("p","stand","The leaderboards are for players. Choose a username and university to join, or sign in."));
-var gb=el("div","lbx");joinBox(gb,function(){render()},{bare:true,noskip:true,btn:"Join the leaderboard",text:"Choose a username and university."});S.appendChild(gb);
+var gb=el("div","lbx");joinBox(gb,function(){if(KEY===LIVE&&!pv()&&st&&st.done&&!st.submitted){st.prof=getProf();submitScore(render)}else render()},{bare:true,noskip:true,btn:"Join the leaderboard",text:"Choose a username and university."});S.appendChild(gb);
 if(AU.on&&!AU.user){var gs=el("p","foot","");gs.appendChild(document.createTextNode("Already registered? "));var ga=el("a","","Sign in");ga.href="#account";gs.appendChild(ga);gs.appendChild(document.createTextNode("."));S.appendChild(gs)}return}
 S.appendChild(el("p","kick","Leaderboard"));var box=el("div","lbx");S.appendChild(box);showLB(box,prof,LBT)}
 function acctView(S){S.appendChild(el("p","kick","Account"));
@@ -383,14 +384,13 @@ api("POST",{username:st.prof.u,university:st.prof.c,score:st.score,date:KEY}).th
 function finalLB(S){if(pv()){var pb=el("div","lbx"),pa=el("button","go","Play this preview again");pb.appendChild(el("p","foot","Preview mode: this score was not saved or sent to the leaderboard."));pa.onclick=function(){applyDay(QC[KEY]);render()};pb.appendChild(pa);S.appendChild(pb);return}
 if(KEY!==LIVE){var bx=el("div","lbx"),ba=el("a","go","Back to the archive");bx.appendChild(el("p","foot","Archive games don’t count towards the leaderboard."));ba.href="#archive";bx.appendChild(ba);S.appendChild(bx);return}
 if(!st.prof){var gp=getProf();if(gp){st.prof=gp;save()}}
-if(!st.prof&&!st.skip){var jbx=el("div","lbx");joinBox(jbx,function(){render()});S.appendChild(jbx);return}
 var box=el("div","lbx"),msg=el("p","foot",""),rt=el("button","go alt","Try again"),v=el("button","go","View leaderboard");rt.style.marginLeft="0";v.onclick=function(){location.hash="leaderboard"};
-function paint(){if(!st.prof){msg.textContent="Your score hasn\u2019t been added to the leaderboard.";rt.hidden=true;return}
+function paint(){if(!st.prof){msg.textContent="Join the leaderboard to add your score.";rt.hidden=true;return}
 if(st.submitted){msg.textContent="Your score has been added to this week\u2019s leaderboard.";rt.hidden=true}
 else if(subbing){msg.textContent="Saving your score\u2026";rt.hidden=true}
 else{msg.textContent=(subErr||"Your score hasn\u2019t been saved yet.");rt.hidden=false}}
 rt.onclick=function(){submitScore(paint);paint()};
-box.appendChild(msg);if(!st.prof){var rj=el("button","go","Join the leaderboard");rj.onclick=function(){st.skip=false;save();render()};box.appendChild(rj)}else{box.appendChild(v);box.appendChild(rt)}S.appendChild(box);
+box.appendChild(msg);if(!st.prof){v.textContent="Join the leaderboard"}box.appendChild(v);if(st.prof)box.appendChild(rt);S.appendChild(box);
 if(!st.submitted&&!subbing){submitScore(paint)}paint()}
 var JD=false,adv=0,SITE="https://starter-for-ten.vercel.app";
 function lastStep(){return st.r===2&&(st.step===3||(st.step===0&&!st.last.ok))}
@@ -427,15 +427,14 @@ st.log.forEach(function(L,i){var r=el("div","rrow");r.appendChild(el("b","","Rou
 for(var k=0;k<4;k++){var bx=el("span","box"+(L[k]===1?" ok":L[k]===0?" bad":""),L[k]===1?"\u2713":L[k]===0?"\u2717":"");if(k>0&&L[0]===0)bx.style.opacity=".35";sp.appendChild(bx)}r.appendChild(sp);card.appendChild(r)});
 var bt=el("div","rbtns"),b=el("button","go","Copy result");b.onclick=function(){try{navigator.clipboard.writeText(txt+"\n"+SITE).then(function(){b.textContent="Copied"},function(){b.textContent="Copy failed"})}catch(e){b.textContent="Copy failed"}};bt.appendChild(b);
 if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))){var w=el("a","go wa","Share on WhatsApp");w.href="https://wa.me/?text="+encodeURIComponent(txt+"\n"+SITE);w.target="_blank";w.rel="noopener";bt.appendChild(w)}
-card.appendChild(bt);S.appendChild(card);
+card.appendChild(bt);finalLB(card);S.appendChild(card);
 if(KEY===LIVE&&!pv()){var s0=stats(),g=el("div","stats");[["Played",s0.played||0],["Best",s0.best||0],["Streak",(curStreak()>0?"\ud83d\udd25 ":"")+curStreak()],["Best streak",s0.max||0]].forEach(function(x){var c=el("div","stat");c.appendChild(el("b","",String(x[1])));c.appendChild(el("span","",x[0]));g.appendChild(c)});S.appendChild(g)}
 if(JD){JD=false;if(st.score===75)confetti(S)}
-finalLB(S);
 if(KEY!==LIVE||pv())return;
 var m=el("p","foot","");S.appendChild(m);
 function tick(){var n=new Date(),nx=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.floor((nx-n)/1000);m.textContent="Next challenge in "+Math.floor(s/3600)+"h "+String(Math.floor(s%3600/60)).padStart(2,"0")+"m."}
 tick();setInterval(tick,30000)}
-var TL=["Est. 2026 \u00b7 A daily quiz","Fingers on buzzers","Pens down. No conferring.","Starter for ten, no conferring","Swot up and play on","Mind the gap between you and 75"];(function(){var e=document.getElementById("est");if(e)e.textContent=TL[keyN(new Date().toISOString().slice(0,10))%TL.length]})();
+var TL=["Est. 2026 \u00b7 A daily quiz","Fingers on buzzers. No conferring.","Starter for ten, no conferring","Swot up and play on","Mind the gap between you and 75"];(function(){var e=document.getElementById("est");if(e)e.textContent=TL[keyN(new Date().toISOString().slice(0,10))%TL.length]})();
 var fh=document.getElementById("fl-how"),fa=document.getElementById("fl-about"),fp=document.getElementById("fl-priv");fh.onclick=function(){openModal("how")};fa.onclick=function(){openModal("about")};fp.onclick=function(){openModal("priv")};
 window.addEventListener("hashchange",route);loadAuth();route();
 </script>
