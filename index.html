@@ -153,6 +153,22 @@ dialog .go{margin-top:var(--sp2)}
 @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.025)}100%{transform:scale(1)}}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 @keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(105vh) rotate(540deg)}}
+body.playing .mast,body.playing .colo{display:none}
+body.playing main{padding:var(--sp3) var(--sp4) var(--sp3)}
+body.playing .pstrip{display:flex;justify-content:space-between;align-items:center;margin:0 0 var(--sp3)}
+.pstrip{display:none}
+.pips{display:flex;gap:var(--sp3)}.pgrp{display:flex;gap:3px;padding-bottom:3px;border-bottom:3px solid transparent}.pgrp.on{border-bottom-color:var(--ink)}
+.pip{display:block;width:12px;height:12px;background:var(--soft);border:1px solid var(--line)}.pip.ok{background:var(--box-ok);border-color:var(--box-okc)}.pip.bad{background:var(--box-bad);border-color:var(--box-badc)}
+.pscore{font:700 .85rem var(--sans);letter-spacing:.06em;color:var(--ink)}
+body.playing .tag{padding-top:var(--sp2);margin-bottom:var(--sp2);font-size:.68rem}
+body.playing .q{font-size:clamp(1.05rem,3.5vh,1.5rem);line-height:1.28;margin-bottom:var(--sp3)}
+body.playing .opts{gap:var(--sp2)}
+body.playing .opt{min-height:48px;padding:var(--sp2) var(--sp3);font-size:.98rem}
+body.playing .opt i{width:28px;height:28px}
+body.playing .fb{margin:var(--sp2) 0 0;font-size:.9rem;line-height:1.35}
+body.playing figure{margin-bottom:var(--sp3)}body.playing figure img{max-height:22vh}
+body.playing .snd{margin-bottom:var(--sp3)}
+@media (max-height:700px){body.playing .stick{display:none}body.playing main{padding-top:var(--sp3)}}
 @media (max-width:480px){.nav div{gap:var(--sp3);font-size:.7rem;letter-spacing:.06em}.stats{grid-template-columns:repeat(2,1fr)}.score{font-size:3.4rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.confetti{display:none}}
 </style>
@@ -211,16 +227,18 @@ for(var k=0;k<4;k++){var td=el("td"),bx=el("span","box"+(L[k]===1?" ok":L[k]===0
 bx.textContent=L[k]===1?"✓":L[k]===0?"✗":"";if(k>0&&L[0]===0)bx.style.opacity=".35";td.appendChild(bx);tr.appendChild(td)}b.appendChild(tr)});t.appendChild(b)}
 function pvBar(){var b=document.getElementById("pvbar"),on=pv()&&(VIEW==="game"||VIEW==="play");b.hidden=!on;if(on)b.textContent="Preview mode: "+now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+". Nothing is saved and no score is sent to the leaderboard."}
 var LQ="";
-function render(){var S=document.getElementById("stage"),bd=document.getElementById("board");S.innerHTML="";pvBar();S.setAttribute("data-fade","1");S.setAttribute("data-r",(VIEW==="game"||VIEW==="play")&&st&&st.started&&!st.done?st.r:0);
+function render(){var S=document.getElementById("stage"),bd=document.getElementById("board");S.innerHTML="";document.body.classList.toggle("playing",!!((VIEW==="game"||VIEW==="play")&&st&&st.started&&!st.done));pvBar();S.setAttribute("data-fade","1");S.setAttribute("data-r",(VIEW==="game"||VIEW==="play")&&st&&st.started&&!st.done?st.r:0);
 if(VIEW==="acct"){bd.hidden=true;return acctView(S)}
 if(VIEW==="lb"){bd.hidden=true;return lbView(S)}
 if(VIEW==="archive"){bd.hidden=true;return archiveView(S)}
-bd.hidden=!st.started;
+bd.hidden=!st.done;
 if(!st.started){LQ="";return intro(S)}
 var qk=KEY+"|"+st.r+"|"+st.step+"|"+(st.done?1:0);S.setAttribute("data-fade",qk!==LQ?"1":"0");LQ=qk;
 board();
 if(st.done){return finish(S)}
 var set=today[st.r],q=cur();
+var ps=el("div","pstrip"),pg=el("div","pips");pg.setAttribute("aria-hidden","true");for(var pr=0;pr<3;pr++){var gp=el("span","pgrp"+(pr===st.r?" on":""));for(var pk=0;pk<4;pk++){var L=st.log[pr][pk];gp.appendChild(el("i","pip"+(L===1?" ok":L===0?" bad":"")))}pg.appendChild(gp)}
+ps.appendChild(pg);ps.appendChild(el("span","pscore",st.score+" / 75"));S.appendChild(ps);
 S.appendChild(el("p","tag",st.step===0?"Starter for ten. "+DAY.sub+". Round "+(st.r+1)+" of 3":"Bonus "+st.step+" of 3 on "+set.t+". Five points"));
 S.appendChild(el("p","q",q.q));
 if(q.img){var f=el("figure"),im=el("img");im.src=q.img;im.alt=q.alt||"Picture for this question";f.appendChild(im);if(q.cap)f.appendChild(el("figcaption","",q.cap));S.appendChild(f)}
