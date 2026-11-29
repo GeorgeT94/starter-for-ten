@@ -130,11 +130,11 @@ const DAYS = [
     ],
   },
   {
-    d: "2026-11-30", n: "Curtain Up", lv: 1, sub: "Name the opera",
+    d: "2026-11-30", n: "Flying Colours", lv: 2, sub: "Name the country from its flag",
     s: [
-      ["Listen to the extract. From which opera, first performed in Paris in 1875, does it come?", "Carmen", "La traviata", "The Magic Flute", "Madama Butterfly", {"audio": "media/2026-11-30/opera-1.mp3"}],
-      ["Listen to the extract. From which opera, first performed in Munich in 1870, does it come?", "Die Walküre", "Tristan und Isolde", "Parsifal", "Lohengrin", {"audio": "media/2026-11-30/opera-2.mp3"}],
-      ["Listen to the extract. From which opera, first performed in Rome in 1816, does it come?", "The Barber of Seville", "The Marriage of Figaro", "Don Giovanni", "La Cenerentola", {"audio": "media/2026-11-30/opera-3.mp3"}],
+      ["Its green, white and orange stripes are often said to stand for the Gaelic tradition, a lasting peace and the followers of William of Orange. Which country\u2019s national flag is shown?", "Ireland", "Italy", "C\u00f4te d\u2019Ivoire", "India", {"img": "media/2026-11-30/flag-1.png", "alt": "A national flag"}],
+      ["Bearing a coat of arms that includes the peak of Mount Triglav, the flag shown belongs to which country?", "Slovenia", "Slovakia", "Serbia", "Russia", {"img": "media/2026-11-30/flag-2.png", "alt": "A national flag"}],
+      ["Unique among the flags of sovereign states in not being a quadrilateral, the flag shown belongs to which Asian country?", "Nepal", "Bhutan", "Sri Lanka", "Cambodia", {"img": "media/2026-11-30/flag-3.png", "alt": "A national flag"}],
     ],
     r: [
       { t: "Animals", b: [
@@ -180,11 +180,11 @@ const DAYS = [
     ],
   },
   {
-    d: "2026-12-02", n: "Lights, Camera, Reaction", lv: 2, sub: "Name the film director",
+    d: "2026-12-02", n: "Curtain Up", lv: 2, sub: "Name the opera",
     s: [
-      ["Based on a novel by Peter Benchley and released in 1975, ‘Jaws’ is often described as the first summer blockbuster. Which director followed it in 1977 with ‘Close Encounters of the Third Kind’?", "Steven Spielberg", "George Lucas", "Martin Scorsese", "Francis Ford Coppola"],
-      ["Adapted from a 1959 novel by Robert Bloch and filmed in black and white, ‘Psycho’ was released in 1960. Which director, who makes a cameo appearance in it, made the film?", "Alfred Hitchcock", "Orson Welles", "Billy Wilder", "Stanley Kubrick"],
-      ["In 2020 the film ‘Parasite’ became the first non-English-language winner of the Academy Award for Best Picture. Which South Korean director made it?", "Bong Joon-ho", "Park Chan-wook", "Hirokazu Kore-eda", "Lee Chang-dong"],
+      ["Listen to the extract. From which opera, first performed in Paris in 1875, does it come?", "Carmen", "La traviata", "The Magic Flute", "Madama Butterfly", {"audio": "media/2026-12-02/opera-1.mp3"}],
+      ["Listen to the extract. From which opera, first performed in Munich in 1870, does it come?", "Die Walküre", "Tristan und Isolde", "Parsifal", "Lohengrin", {"audio": "media/2026-12-02/opera-2.mp3"}],
+      ["Listen to the extract. From which opera, first performed in Rome in 1816, does it come?", "The Barber of Seville", "The Marriage of Figaro", "Don Giovanni", "La Cenerentola", {"audio": "media/2026-12-02/opera-3.mp3"}],
     ],
     r: [
       { t: "Chemistry", b: [
@@ -406,3 +406,9 @@ export default function handler(req, res) {
     return res.status(404).json({ error: "There\u2019s no quiz for that date." });
   return res.status(200).json({ today, ...quizFor(date, preview ? query.key : "") });
 }
+
+// SPARE starter set ("Name the film director", level 2), moved out of 2 Dec to make room for the opera round.
+// Paste it back into a day's `s: [...]` to reuse it:
+// ["Based on a novel by Peter Benchley and released in 1975, ‘Jaws’ is often described as the first summer blockbuster. Which director followed it in 1977 with ‘Close Encounters of the Third Kind’?", "Steven Spielberg", "George Lucas", "Martin Scorsese", "Francis Ford Coppola"],
+// ["Adapted from a 1959 novel by Robert Bloch and filmed in black and white, ‘Psycho’ was released in 1960. Which director, who makes a cameo appearance in it, made the film?", "Alfred Hitchcock", "Orson Welles", "Billy Wilder", "Stanley Kubrick"],
+// ["In 2020 the film ‘Parasite’ became the first non-English-language winner of the Academy Award for Best Picture. Which South Korean director made it?", "Bong Joon-ho", "Park Chan-wook", "Hirokazu Kore-eda", "Lee Chang-dong"],
