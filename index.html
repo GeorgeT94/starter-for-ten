@@ -125,6 +125,7 @@ a.go{display:inline-flex;align-items:center;text-decoration:none}
 .rcard .when{margin:var(--sp1) 0 var(--sp3);color:var(--mute);font-size:var(--fs-sm)}
 .score{font:700 4.4rem/1 var(--serif);margin:var(--sp2) 0;color:var(--ink)}
 .rank{font:700 .74rem var(--sans);text-transform:uppercase;letter-spacing:.14em;margin:0 0 var(--sp4)}
+.quip{font:italic 400 1.05rem/1.4 var(--serif);color:var(--mute);margin:0 auto var(--sp4);max-width:28em}
 .rrow{display:grid;grid-template-columns:minmax(0,11.5em) auto;align-items:center;justify-content:center;gap:var(--sp3);margin:var(--sp2) 0;font-size:var(--fs-sm)}
 .rrow b{text-align:right;font-weight:600}
 .rrow span{display:flex;gap:var(--sp1)}
@@ -416,13 +417,21 @@ var c=el("button","go","Close");c.type="button";c.onclick=function(){closeModal(
 d.onclick=function(e){if(e.target===d)closeModal()};
 if(d.showModal){try{d.showModal()}catch(e){d.setAttribute("open","")}}else d.setAttribute("open","");try{c.focus()}catch(e){}}
 function closeModal(){var d=document.getElementById("dlg");if(d.close){try{d.close()}catch(e){d.removeAttribute("open")}}else d.removeAttribute("open")}
+var QUIPS={75:["Full marks. Quite remarkable. Do try not to look so pleased about it.","Not a single point dropped. I shall have to find something else to be sniffy about."],
+hi:["Very nearly flawless. The missing points will no doubt haunt you.","Impressive, if not quite perfect. Perfection, I\u2019m afraid, was available."],
+mid:["A respectable showing. Not a rout, but nobody is calling for a resignation.","Perfectly decent. One could say more, but one won\u2019t."],
+low:["Middling. Neither disgrace nor distinction, which is in its way an achievement.","Some of that was good. I\u2019ll leave you to work out which."],
+poor:["Well. That was a performance. I\u2019ll say no more.","Come along, we haven\u2019t got all day, and neither, it seems, did you."],
+bad:["I\u2019m told there were four options each time. Plainly that didn\u2019t help.","A bold strategy, answering without any knowledge. It is not working."],
+zero:["Nothing. Not a single point. I\u2019d ask whether you read the questions, but I fear the answer.","Remarkable, in its own way. Do come back tomorrow."]};
+function quip(sc,k){var g=sc>=75?QUIPS[75]:sc>=65?QUIPS.hi:sc>=50?QUIPS.mid:sc>=35?QUIPS.low:sc>=20?QUIPS.poor:sc>=5?QUIPS.bad:QUIPS.zero;return g[keyN(k)%g.length]}
 function finish(S){var t=st.score>=60?"Professor":st.score>=40?"Fellow":st.score>=20?"Graduate":"Fresher";
 if(KEY===LIVE&&!pv()&&!st.counted){recStats();st.counted=true;save()}
 var lines=st.log.map(function(L,i){var b="";if(L[0]===1)for(var k=1;k<=3;k++)b+=L[k]===1?"🔵":"⚫";else b="🚫";return "Round "+(i+1)+"  "+(L[0]===1?"🟩":"🟥")+"  "+b});
 var txt="Starter for Ten "+KEY+"\n"+lines.join("\n")+"\nScore: "+st.score+"/75";
 var card=el("div","rcard");card.appendChild(el("p","kick","Starter for Ten \u00b7 No. "+DAY.no));
 card.appendChild(el("p","when",now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})));
-card.appendChild(el("div","score",st.score+" / 75"));card.appendChild(el("p","rank","Rank: "+t+" "+({Professor:"\ud83c\udf93",Fellow:"\ud83d\udcda",Graduate:"\ud83c\udf92",Fresher:"\ud83c\udf31"})[t]));
+card.appendChild(el("div","score",st.score+" / 75"));card.appendChild(el("p","rank","Rank: "+t+" "+({Professor:"\ud83c\udf93",Fellow:"\ud83d\udcda",Graduate:"\ud83c\udf92",Fresher:"\ud83c\udf31"})[t]));card.appendChild(el("p","quip","\u201c"+quip(st.score,KEY)+"\u201d"));
 st.log.forEach(function(L,i){var r=el("div","rrow");r.appendChild(el("b","","Round "+(i+1)+(L[0]===1?". "+today[i].t:"")));var sp=el("span");
 for(var k=0;k<4;k++){var bx=el("span","box"+(L[k]===1?" ok":L[k]===0?" bad":""),L[k]===1?"\u2713":L[k]===0?"\u2717":"");if(k>0&&L[0]===0)bx.style.opacity=".35";sp.appendChild(bx)}r.appendChild(sp);card.appendChild(r)});
 var bt=el("div","rbtns"),b=el("button","go","Copy result");b.onclick=function(){try{navigator.clipboard.writeText(txt+"\n"+SITE).then(function(){b.textContent="Copied"},function(){b.textContent="Copy failed"})}catch(e){b.textContent="Copy failed"}};bt.appendChild(b);
