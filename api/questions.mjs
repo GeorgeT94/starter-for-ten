@@ -130,11 +130,11 @@ const DAYS = [
     ],
   },
   {
-    d: "2026-11-30", n: "Capital Beginnings", lv: 1, sub: "Name the capital city",
+    d: "2026-11-30", n: "Curtain Up", lv: 1, sub: "Name the opera",
     s: [
-      ["Designed by the American architect Walter Burley Griffin following a competition held in 1911 and 1912, which planned city, where Parliament first sat in 1927, is the capital of Australia?", "Canberra", "Sydney", "Melbourne", "Perth"],
-      ["Selected by Queen Victoria in 1857, which city on the border between Ontario and Quebec is the capital of Canada?", "Ottawa", "Toronto", "Vancouver", "Montreal"],
-      ["In 1923, as the Turkish Republic was proclaimed under Mustafa Kemal Atatürk, which Anatolian city was made the capital in place of Istanbul?", "Ankara", "Istanbul", "Izmir", "Antalya"],
+      ["Listen to the extract. From which opera, first performed in Paris in 1875, does it come?", "Carmen", "La traviata", "The Magic Flute", "Madama Butterfly", {"audio": "media/2026-11-30/opera-1.mp3"}],
+      ["Listen to the extract. From which opera, first performed in Munich in 1870, does it come?", "Die Walküre", "Tristan und Isolde", "Parsifal", "Lohengrin", {"audio": "media/2026-11-30/opera-2.mp3"}],
+      ["Listen to the extract. From which opera, first performed in Rome in 1816, does it come?", "The Barber of Seville", "The Marriage of Figaro", "Don Giovanni", "La Cenerentola", {"audio": "media/2026-11-30/opera-3.mp3"}],
     ],
     r: [
       { t: "Animals", b: [
