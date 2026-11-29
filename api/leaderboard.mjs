@@ -303,14 +303,41 @@ export default async function handler(req, res) {
         const owner = lower ? await redis.hget("names", lower) : null;
         return res.status(200).json({ taken: !!owner && !(a && String(owner) === a.id) });
       }
-      const week = weekStart(ukToday());
+      // ?view=day (today's scores) | week (default, running totals) | uni (universities this week)
+      const view = String(q.view || "week");
+      const today = ukToday();
+      const week = weekStart(today);
       const raw = (await redis.hgetall("lb:" + week)) || {};
-      const players = Object.values(raw)
-        .map(parse)
+      const all = Object.values(raw).map(parse);
+      const total = (p) => Object.values(p.days).reduce((a, b) => a + b, 0);
+
+      if (view === "day") {
+        const players = all
+          .filter((p) => p.days[today] !== undefined)
+          .map((p) => ({ username: p.u, university: p.c, total: p.days[today] }))
+          .sort((a, b) => b.total - a.total || a.username.localeCompare(b.username))
+          .slice(0, 100);
+        return res.status(200).json({ view, date: today, week, players });
+      }
+
+      if (view === "uni") {
+        const by = {};
+        for (const p of all) {
+          const u = (by[p.c] = by[p.c] || { university: p.c, players: 0, total: 0 });
+          u.players += 1;
+          u.total += total(p);
+        }
+        const unis = Object.values(by)
+          .sort((a, b) => b.total - a.total || b.players - a.players || a.university.localeCompare(b.university))
+          .slice(0, 100);
+        return res.status(200).json({ view, week, unis });
+      }
+
+      const players = all
         .map((p) => ({
           username: p.u,
           university: p.c,
-          total: Object.values(p.days).reduce((a, b) => a + b, 0),
+          total: total(p),
           days: Object.keys(p.days).length,
         }))
         .sort(
@@ -320,7 +347,7 @@ export default async function handler(req, res) {
             a.username.localeCompare(b.username)
         )
         .slice(0, 100);
-      return res.status(200).json({ week, players });
+      return res.status(200).json({ view: "week", week, players });
     }
 
     if (req.method === "POST") {
