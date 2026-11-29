@@ -348,18 +348,25 @@ const validDate = (s) =>
   /^\d{4}-\d{2}-\d{2}$/.test(s) &&
   new Date(s + "T00:00:00Z").toISOString().slice(0, 10) === s;
 const MEDIA_BASE = String(process.env.MEDIA_BASE_URL || "").replace(/\/+$/, "");
-const mediaUrl = (u) =>
-  /^https?:\/\//i.test(u) ? u : (MEDIA_BASE || "") + "/" + String(u).replace(/^\/+/, "");
-function norm([q, a, w1, w2, w3, m]) {
+// PRIVATE blob store: connect the store to the project (adds BLOB_STORE_ID) and leave MEDIA_BASE_URL unset. Files are then
+// served through /api/media, which only releases a day's files once that day has arrived.
+const PRIVATE = !MEDIA_BASE && !!(process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN);
+const mediaUrl = (u, key) => {
+  if (/^https?:\/\//i.test(u)) return u;
+  const path = String(u).replace(/^\/+/, "");
+  if (PRIVATE) return "/api/media?f=" + encodeURIComponent(path) + (key ? "&key=" + encodeURIComponent(key) : "");
+  return (MEDIA_BASE || "") + "/" + path;
+};
+function norm([q, a, w1, w2, w3, m], key) {
   const o = { q, a, w: [w1, w2, w3] };
-  if (m && m.audio) o.audio = mediaUrl(m.audio);
-  if (m && m.img) o.img = mediaUrl(m.img);
+  if (m && m.audio) o.audio = mediaUrl(m.audio, key);
+  if (m && m.img) o.img = mediaUrl(m.img, key);
   if (m && m.alt) o.alt = m.alt;
   if (m && m.cap) o.cap = m.cap;
   return o;
 }
 
-function quizFor(date) {
+function quizFor(date, key) {
   let D = DAYS.find((x) => x.d === date);
   if (!D) D = DAYS[(dayNum(date) - dayNum(FIRST)) % DAYS.length]; // schedule ran out: start again
   return {
@@ -368,8 +375,8 @@ function quizFor(date) {
     n: D.n,
     lv: D.lv,
     sub: D.sub,
-    s: D.s.map(norm),
-    r: D.r.map((r) => ({ t: r.t, b: r.b.map(norm) })),
+    s: D.s.map((x) => norm(x, key)),
+    r: D.r.map((r) => ({ t: r.t, b: r.b.map((x) => norm(x, key)) })),
   };
 }
 
@@ -397,5 +404,5 @@ export default function handler(req, res) {
     return res.status(403).json({ error: "That quiz isn\u2019t available yet." });
   if (date < FIRST)
     return res.status(404).json({ error: "There\u2019s no quiz for that date." });
-  return res.status(200).json({ today, ...quizFor(date) });
+  return res.status(200).json({ today, ...quizFor(date, preview ? query.key : "") });
 }
