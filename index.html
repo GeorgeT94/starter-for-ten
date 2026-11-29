@@ -57,6 +57,11 @@ figcaption{font-size:.85rem;color:var(--mute);margin-top:6px}
 .lbm{color:var(--bad);font-weight:600;min-height:1.4em;margin:0}
 .lbt{font-size:.9rem}
 .lbt th:nth-child(2),.lbt th:nth-child(3),.lbt td:nth-child(2),.lbt td:nth-child(3){text-align:left}
+.lbu th:nth-child(3),.lbu td:nth-child(3){text-align:center}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.tab{font:inherit;font-weight:600;padding:8px 14px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:2px;cursor:pointer}
+.tab.on{background:var(--ink);color:var(--bg)}
+.tab:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .lbt td:last-child{font-weight:700}
 .lbt tr.me td{background:var(--soft);font-weight:700}
 .alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink);margin-left:10px}
@@ -199,17 +204,24 @@ if(AU.on&&!AU.user&&!arch){var sg=el("p","foot","");sg.appendChild(document.crea
 S.appendChild(b)}
 function hdr(){var h={};if(!(AU.sb&&AU.user))return Promise.resolve(h);return AU.sb.auth.getSession().then(function(r){var x=r.data&&r.data.session;if(x)h.Authorization="Bearer "+x.access_token;return h}).catch(function(){return h})}
 function api(method,body,q){return hdr().then(function(h){if(body)h["Content-Type"]="application/json";return fetch("/api/leaderboard"+(q||""),{method:method,headers:h,body:body?JSON.stringify(body):undefined})}).catch(function(){throw new Error("The leaderboard isn\u2019t available right now.")}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||"The leaderboard isn\u2019t available right now.");return j})})}
-function showLB(box,prof){box.appendChild(el("h3","lbh","This week\u2019s leaderboard"));
-var info=el("p","foot","Loading\u2026");box.appendChild(info);
-api("GET").then(function(d){var wk=new Date(d.week+"T00:00:00Z");
-info.textContent="Week commencing Monday "+wk.toLocaleDateString("en-GB",{day:"numeric",month:"long",timeZone:"UTC"})+". Totals reset every Monday.";
-if(!d.players.length){info.textContent+=" No scores yet, so be the first.";return}
-var t=el("table","board lbt"),h=el("thead"),hr=el("tr");["#","Player","University","Points"].forEach(function(x){hr.appendChild(el("th","",x))});h.appendChild(hr);t.appendChild(h);
-var tb=el("tbody");d.players.forEach(function(p,i){var mine=prof&&p.username.toLowerCase()===(prof.u||"").toLowerCase()&&p.university===(prof.c||"");
-if(i<20||mine){var tr=el("tr",mine?"me":"");[i+1,p.username,p.university,p.total].forEach(function(x){tr.appendChild(el("td","",String(x)))});tb.appendChild(tr)}});
-t.appendChild(tb);box.appendChild(t)}).catch(function(e){info.textContent=e.message})}
+var LBT="day";
+function showLB(box,prof,tab){var info=el("p","foot","Loading\u2026");box.appendChild(info);
+api("GET",null,"?view="+tab).then(function(d){if(tab!==LBT)return;
+var mine=function(p){return prof&&p.username.toLowerCase()===(prof.u||"").toLowerCase()&&p.university===(prof.c||"")};
+var wk=new Date(d.week+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"long",timeZone:"UTC"});
+if(tab==="day")info.textContent=new Date(d.date+"T00:00:00Z").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"})+". Today\u2019s quiz only, highest score first.";
+else if(tab==="week")info.textContent="Week commencing Monday "+wk+". Totals reset every Monday.";
+else info.textContent="Week commencing Monday "+wk+". Each university\u2019s total is the combined points of its players.";
+var rows=tab==="uni"?d.unis:d.players;
+if(!rows.length){info.textContent+=" No scores yet, so be the first.";return}
+var t=el("table","board lbt"+(tab==="uni"?" lbu":"")),h=el("thead"),hr=el("tr");(tab==="uni"?["#","University","Players","Points"]:["#","Player","University","Points"]).forEach(function(x){hr.appendChild(el("th","",x))});h.appendChild(hr);t.appendChild(h);
+var tb=el("tbody");rows.forEach(function(p,i){var me=tab==="uni"?(prof&&p.university===(prof.c||"")):mine(p);
+if(i<20||me){var tr=el("tr",me?"me":"");(tab==="uni"?[i+1,p.university,p.players,p.total]:[i+1,p.username,p.university,p.total]).forEach(function(x){tr.appendChild(el("td","",String(x)))});tb.appendChild(tr)}});
+t.appendChild(tb);box.appendChild(t)}).catch(function(e){if(tab===LBT)info.textContent=e.message})}
 function lbView(S){var prof=(AU.user&&AU.prof)||(st&&st.prof);if(!prof){try{prof=JSON.parse(localStorage.getItem("uc:profile"))}catch(e){}}
-var box=el("div","lbx");S.appendChild(box);showLB(box,prof)}
+S.appendChild(el("p","kick","Leaderboard"));var tabs=el("div","tabs"),box=el("div","lbx");
+[["day","Today"],["week","This week"],["uni","Universities"]].forEach(function(x){var b=el("button","tab"+(LBT===x[0]?" on":""),x[1]);b.setAttribute("aria-pressed",LBT===x[0]?"true":"false");b.onclick=function(){LBT=x[0];S.innerHTML="";lbView(S)};tabs.appendChild(b)});
+S.appendChild(tabs);S.appendChild(box);showLB(box,prof,LBT)}
 function acctView(S){S.appendChild(el("p","kick","Account"));
 if(!AU.on){S.appendChild(el("h2","","Accounts"));S.appendChild(el("p","stand","Sign-in isn\u2019t available right now. You can still play as a guest."));var bk=el("a","go","Back to today\u2019s game");bk.href="#game";S.appendChild(bk);return}
 if(!AU.user){S.appendChild(el("h2","","Sign in"));
