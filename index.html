@@ -175,6 +175,13 @@ body.playing .snd{margin-bottom:var(--sp3)}
 .pausebtn{font:700 .68rem var(--sans);text-transform:uppercase;letter-spacing:.12em;color:var(--ink);background:transparent;border:1px solid var(--rule);border-radius:0;padding:6px 10px;min-height:32px;cursor:pointer}.pausebtn:hover{background:var(--soft)}
 .acd{margin:var(--sp4) 0;border-top:1px solid var(--rule)}.acr{display:flex;flex-direction:column;gap:2px;padding:var(--sp3) 0;border-bottom:1px solid var(--line)}
 .acr dt{font:700 .68rem var(--sans);text-transform:uppercase;letter-spacing:.12em;color:var(--mute)}.acr dd{margin:0;font:400 1.1rem var(--serif);overflow-wrap:anywhere}
+dialog:has(.resbox){position:relative}.dx{position:absolute;top:var(--sp2);right:var(--sp2);width:36px;height:36px;border:0;background:transparent;color:var(--ink);font:400 1.1rem var(--sans);cursor:pointer;z-index:2}.dx:hover{background:var(--soft)}
+.sro{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+dialog .rcard{border:0;padding:0}dialog .resbox .stats{margin-top:var(--sp4)}dialog>.go{margin-top:var(--sp4)}
+.rvr{font:700 1.2rem/1.2 var(--serif);margin:var(--sp5) 0 var(--sp1);padding-top:var(--sp3);border-top:1px solid var(--rule)}
+.rvq{padding:var(--sp3) 0;border-bottom:1px solid var(--line)}.rvl{margin:0;font:700 .68rem var(--sans);text-transform:uppercase;letter-spacing:.12em;color:var(--mute)}
+.rvt{margin:var(--sp1) 0 var(--sp2);font:700 1.05rem/1.35 var(--serif)}.rva{margin:0;font:500 .95rem/1.4 var(--sans)}
+.rva.ok{color:var(--ok)}.rva.bad{color:var(--bad)}.rva.ok::before{content:"\2713  "}.rva.bad::before{content:"\2717  "}
 @media (max-height:700px){body.playing .stick{display:none}body.playing main{padding-top:var(--sp3)}}
 @media (max-width:480px){.nav div{gap:var(--sp3);font-size:.7rem;letter-spacing:.06em}.stats{grid-template-columns:repeat(2,1fr)}.score{font-size:3.4rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.confetti{display:none}}
@@ -234,7 +241,7 @@ function fromServer(v){if(v&&v.started&&!v.done)v.paused=true;return v}
 function papi(method,body){return hdr().then(function(h){if(body)h["Content-Type"]="application/json";return fetch("/api/progress",{method:method,headers:h,body:body?JSON.stringify(body):undefined,keepalive:!!body})}).then(function(r){if(!r.ok)throw new Error("sync");return r.json()})}
 function pushNow(){clearTimeout(pushT);if(!AU.user||pv()||!KEY||!st)return;var d=KEY;
 papi("POST",{date:d,state:st}).then(function(r){var sv=r.games&&r.games[d];if(sv&&d===KEY&&rk(sv)>rk(st)){st=fromServer(sv);lsPut(d,st);if(VIEW==="game"||VIEW==="play")render()}}).catch(function(){})}
-function rebuildStats(){var ds=[],i,k,g;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf("ucs5:")===0){g=lsGet(k.slice(5));if(g&&g.done)ds.push([k.slice(5),g.score])}}
+function rebuildStats(){var ds=[],i,k,g;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf("ucs5:")===0){g=lsGet(k.slice(5));if(g&&g.done&&g.counted)ds.push([k.slice(5),g.score])}}
 if(!ds.length)return;ds.sort();var o={played:ds.length,best:0,streak:0,max:0,last:""},run=0,prev="";
 ds.forEach(function(x){o.best=Math.max(o.best,x[1]);run=prev&&dayBefore(x[0])===prev?run+1:1;o.max=Math.max(o.max,run);prev=x[0]});o.streak=run;o.last=prev;
 try{localStorage.setItem("uc:stats",JSON.stringify(o))}catch(e){}}
@@ -265,7 +272,7 @@ bd.hidden=true;
 if(!st.started||(st.paused&&!st.done)){LQ="";return intro(S)}
 var qk=KEY+"|"+st.r+"|"+st.step+"|"+(st.done?1:0);S.setAttribute("data-fade",qk!==LQ?"1":"0");LQ=qk;
 board();
-if(st.done){return finish(S)}
+if(st.done){return REV?reviewView(S):finish(S)}
 var set=today[st.r],q=cur();
 var ps=el("div","pstrip"),pg=el("div","pips");pg.setAttribute("aria-hidden","true");for(var pr=0;pr<3;pr++){var gp=el("span","pgrp"+(pr===st.r?" on":""));for(var pk=0;pk<4;pk++){var L=st.log[pr][pk];gp.appendChild(el("i","pip"+(L===1?" ok":L===0?" bad":"")))}pg.appendChild(gp)}
 ps.appendChild(pg);var prt=el("div","prt"),pbn=el("button","pausebtn","Pause");pbn.type="button";pbn.setAttribute("aria-label","Pause the game and come back later");pbn.onclick=pauseGame;prt.appendChild(el("span","pscore",st.score+" / 75"));prt.appendChild(pbn);ps.appendChild(prt);S.appendChild(ps);
@@ -404,7 +411,7 @@ if(AU.on){var on=VIEW==="acct",ac=el("a","acct"+(on?" on":""),AU.user?(AU.prof?A
 function setView(){var h=(location.hash||"").slice(1),m=/^archive-(\d{4}-\d{2}-\d{2})$/.exec(h);var lm=/^leaderboard(?:-(day|week|uni))?$/.exec(h);if(lm)LBT=lm[1]||"day";VIEW=h==="account"?"acct":lm?"lb":h==="archive"?"archive":m?"play":"game";return m?m[1]:""}
 function say(t){document.getElementById("board").hidden=true;var S=document.getElementById("stage");S.innerHTML="";var d=el("div","empty");d.appendChild(el("p","stand",t));S.appendChild(d)}
 function fail(e){document.getElementById("board").hidden=true;var S=document.getElementById("stage");S.innerHTML="";var d=el("div","empty");d.appendChild(el("p","kick","Something went wrong"));d.appendChild(el("p","stand",e.message));var b=el("button","go","Try again");b.onclick=function(){route()};d.appendChild(b);S.appendChild(d)}
-function route(){clearTimeout(adv);pauseIfPlaying();var tok=++RT,arch=setView();nav();window.scrollTo(0,0);
+function route(){clearTimeout(adv);closeModal();REV=false;pauseIfPlaying();var tok=++RT,arch=setView();nav();window.scrollTo(0,0);
 if(!LIVE){say("Loading today’s quiz…");return qapi("").then(function(d){LIVE=d.today;QC[d.d]=d;if(tok===RT)go(tok,arch)}).catch(function(e){if(tok===RT)fail(e)})}
 go(tok,arch)}
 function go(tok,arch){if(VIEW==="lb"||VIEW==="archive"||VIEW==="acct")return render();
@@ -439,7 +446,7 @@ box.appendChild(msg);box.appendChild(rn);box.appendChild(rsi);if(!st.prof){v.tex
 if(!st.submitted&&!subbing){submitScore(paint)}paint()}
 var JD=false,adv=0,SITE="https://starter-for-ten.vercel.app";
 function lastStep(){return st.r===2&&(st.step===3||(st.step===0&&!st.last.ok))}
-function answer(o){var q=cur(),ok=o===q.a;st.log[st.r][st.step]=ok?1:0;if(ok)st.score+=st.step===0?10:5;st.last={ok:ok,pick:o};st.phase="fb";save();render()}
+function answer(o){var q=cur(),ok=o===q.a;st.log[st.r][st.step]=ok?1:0;if(ok)st.score+=st.step===0?10:5;st.last={ok:ok,pick:o};if(!st.picks)st.picks=[[],[],[]];st.picks[st.r][st.step]=o;st.phase="fb";save();render()}
 function advance(){clearTimeout(adv);if(st.phase!=="fb"||(VIEW!=="game"&&VIEW!=="play"))return;var ok=st.last.ok;
 if(st.step===0&&ok){st.step=1}else if(st.step>0&&st.step<3){st.step++}else{if(st.r===2){st.done=true;st.t1=Date.now();JD=true}else{st.r++;st.step=0}}
 st.phase="ask";save();if(st.done)pushNow();render()}
@@ -469,24 +476,53 @@ poor:["Well. That was a performance. I\u2019ll say no more.","Come along, we hav
 bad:["I\u2019m told there were four options each time. Plainly that didn\u2019t help.","A bold strategy, answering without any knowledge. It is not working."],
 zero:["Nothing. Not a single point. I\u2019d ask whether you read the questions, but I fear the answer.","Remarkable, in its own way. Do come back tomorrow."]};
 function quip(sc,k){var g=sc>=75?QUIPS[75]:sc>=65?QUIPS.hi:sc>=50?QUIPS.mid:sc>=35?QUIPS.low:sc>=20?QUIPS.poor:sc>=5?QUIPS.bad:QUIPS.zero;return g[keyN(k)%g.length]}
-function finish(S){var t=st.score>=60?"Professor":st.score>=40?"Fellow":st.score>=20?"Graduate":"Fresher";
+var REV=false,SHOWN={},tickT=0;
+function finish(S){
 if(KEY===LIVE&&!pv()&&!st.counted){recStats();st.counted=true;save()}
+var arch=KEY!==LIVE||pv(),t=rankOf(st.score),fresh=JD;JD=false;
+S.appendChild(el("p","kick","Quiz complete"+(pv()?" · Preview":arch?" · Archive":"")));
+S.appendChild(el("h2","",DAY.n));
+S.appendChild(el("p","when",now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})));
+S.appendChild(el("div","score",st.score+" / 75"));S.appendChild(el("p","rank","Rank: "+t));
+var bt=el("div","rbtns"),vr=el("button","go","View result"),rv=el("button","go alt","Review quiz");vr.type=rv.type="button";
+vr.onclick=function(){showResult(false)};rv.onclick=function(){REV=true;window.scrollTo(0,0);render()};bt.appendChild(vr);bt.appendChild(rv);S.appendChild(bt);
+if(!arch){var lbp=el("p","foot",""),lba=el("a","","View the leaderboard");lba.href="#leaderboard";lbp.appendChild(lba);S.appendChild(lbp)}
+if(!SHOWN[KEY]){SHOWN[KEY]=1;setTimeout(function(){if(st&&st.done&&!REV&&(VIEW==="game"||VIEW==="play"))showResult(fresh)},fresh?500:0)}}
+function rankOf(sc){return sc>=60?"Professor":sc>=40?"Fellow":sc>=20?"Graduate":"Fresher"}
+function showResult(fresh){var d=document.getElementById("dlg");if(!d||!st||!st.done)return;d.innerHTML="";var h=el("h2","sro","Your result");h.id="dlgt";d.appendChild(h);
+var x=el("button","dx","\u2715");x.type="button";x.setAttribute("aria-label","Close");x.onclick=function(){closeModal()};d.appendChild(x);
+var host=el("div","resbox");buildResult(host,fresh);d.appendChild(host);
+var c=el("button","go alt","Close");c.type="button";c.style.marginLeft="0";c.onclick=function(){closeModal()};d.appendChild(c);
+d.onclick=function(e){if(e.target===d)closeModal()};
+if(d.showModal){try{d.showModal()}catch(e){d.setAttribute("open","")}}else d.setAttribute("open","");if(fresh&&st.score===75)confetti(d)}
+function buildResult(S,fresh){var t=rankOf(st.score);
 var lines=st.log.map(function(L,i){var b="";if(L[0]===1)for(var k=1;k<=3;k++)b+=L[k]===1?"🔵":"⚫";else b="🚫";return "Round "+(i+1)+"  "+(L[0]===1?"🟩":"🟥")+"  "+b});
 var txt="Starter for Ten "+KEY+"\n"+lines.join("\n")+"\nScore: "+st.score+"/75";
-var card=el("div","rcard");card.appendChild(el("p","kick","Starter for Ten \u00b7 No. "+DAY.no));
+var card=el("div","rcard");card.appendChild(el("p","kick","Starter for Ten · No. "+DAY.no));
 card.appendChild(el("p","when",now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})));
-card.appendChild(el("div","score",st.score+" / 75"));card.appendChild(el("p","rank","Rank: "+t+" "+({Professor:"\ud83c\udf93",Fellow:"\ud83d\udcda",Graduate:"\ud83c\udf92",Fresher:"\ud83c\udf31"})[t]));card.appendChild(el("p","quip","\u201c"+quip(st.score,KEY)+"\u201d"));
+card.appendChild(el("div","score",st.score+" / 75"));card.appendChild(el("p","rank","Rank: "+t+" "+({Professor:"🎓",Fellow:"📚",Graduate:"🎒",Fresher:"🌱"})[t]));card.appendChild(el("p","quip","“"+quip(st.score,KEY)+"”"));
 st.log.forEach(function(L,i){var r=el("div","rrow");r.appendChild(el("b","","Round "+(i+1)+(L[0]===1?". "+today[i].t:"")));var sp=el("span");
-for(var k=0;k<4;k++){var bx=el("span","box"+(L[k]===1?" ok":L[k]===0?" bad":""),L[k]===1?"\u2713":L[k]===0?"\u2717":"");if(k>0&&L[0]===0)bx.style.opacity=".35";sp.appendChild(bx)}r.appendChild(sp);card.appendChild(r)});
+for(var k=0;k<4;k++){var bx=el("span","box"+(L[k]===1?" ok":L[k]===0?" bad":""),L[k]===1?"✓":L[k]===0?"✗":"");if(k>0&&L[0]===0)bx.style.opacity=".35";sp.appendChild(bx)}r.appendChild(sp);card.appendChild(r)});
 var bt=el("div","rbtns"),b=el("button","go","Copy result");b.onclick=function(){try{navigator.clipboard.writeText(txt+"\n"+SITE).then(function(){b.textContent="Copied"},function(){b.textContent="Copy failed"})}catch(e){b.textContent="Copy failed"}};bt.appendChild(b);
 if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))){var w=el("a","go wa","Share on WhatsApp");w.href="https://wa.me/?text="+encodeURIComponent(txt+"\n"+SITE);w.target="_blank";w.rel="noopener";bt.appendChild(w)}
 card.appendChild(bt);finalLB(card);S.appendChild(card);
-if(KEY===LIVE&&!pv()){var s0=stats(),g=el("div","stats");[["Played",s0.played||0],["Best",s0.best||0],["Streak",(curStreak()>0?"\ud83d\udd25 ":"")+curStreak()],["Best streak",s0.max||0]].forEach(function(x){var c=el("div","stat");c.appendChild(el("b","",String(x[1])));c.appendChild(el("span","",x[0]));g.appendChild(c)});S.appendChild(g)}
-if(JD){JD=false;if(st.score===75)confetti(S)}
+if(KEY===LIVE&&!pv()){var s0=stats(),g=el("div","stats");[["Played",s0.played||0],["Best",s0.best||0],["Streak",(curStreak()>0?"🔥 ":"")+curStreak()],["Best streak",s0.max||0]].forEach(function(x){var c=el("div","stat");c.appendChild(el("b","",String(x[1])));c.appendChild(el("span","",x[0]));g.appendChild(c)});S.appendChild(g)}
 if(KEY!==LIVE||pv())return;
 var m=el("p","foot","");S.appendChild(m);
 function tick(){var n=new Date(),nx=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.floor((nx-n)/1000);m.textContent="Next challenge in "+Math.floor(s/3600)+"h "+String(Math.floor(s%3600/60)).padStart(2,"0")+"m."}
-tick();setInterval(tick,30000)}
+tick();clearInterval(tickT);tickT=setInterval(tick,30000)}
+function reviewView(S){S.appendChild(el("p","kick","Review"));S.appendChild(el("h2","",DAY.n));
+S.appendChild(el("p","foot","You scored "+st.score+" of 75. Here is every question you were asked."));
+var bar=el("div","rbtns"),bb=el("button","go alt","Back"),vr=el("button","go","View result");bb.type=vr.type="button";
+bb.onclick=function(){REV=false;window.scrollTo(0,0);render()};vr.onclick=function(){showResult(false)};bar.appendChild(bb);bar.appendChild(vr);S.appendChild(bar);
+today.forEach(function(set,r){var L=st.log[r];S.appendChild(el("h3","rvr","Round "+(r+1)+(L[0]===1?". "+set.t:"")));
+var items=[[set.s,0]];if(L[0]===1)for(var k=1;k<=3;k++)items.push([set.b[k-1],k]);
+items.forEach(function(it){var q=it[0],k=it[1],ok=L[k]===1,pick=st.picks&&st.picks[r]&&st.picks[r][k],d=el("div","rvq");
+d.appendChild(el("p","rvl",k===0?"Starter · 10 points":"Bonus "+k+" · 5 points"));d.appendChild(el("p","rvt",q.q));
+if(q.img){var f=el("figure"),im=el("img");im.src=q.img;im.alt=q.alt||"Picture for this question";f.appendChild(im);d.appendChild(f)}
+d.appendChild(el("p","rva "+(ok?"ok":"bad"),ok?"Correct: "+q.a:(pick?"You answered "+pick+". The answer was "+q.a+".":"The answer was "+q.a+".")));S.appendChild(d)});
+if(L[0]===0)S.appendChild(el("p","foot","The starter was missed, so there were no bonus questions in this round."))});
+}
 var TL=["Est. 2026 \u00b7 A daily quiz","Fingers on buzzers. No conferring.","Starter for ten, no conferring","Swot up and play on","Mind the gap between you and 75"];(function(){var e=document.getElementById("est");if(e)e.textContent=TL[keyN(new Date().toISOString().slice(0,10))%TL.length]})();
 var fh=document.getElementById("fl-how"),fa=document.getElementById("fl-about"),fp=document.getElementById("fl-priv");fh.onclick=function(){openModal("how")};fa.onclick=function(){openModal("about")};fp.onclick=function(){openModal("priv")};
 window.addEventListener("hashchange",route);

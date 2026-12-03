@@ -75,11 +75,13 @@ function clean(s) {
   };
   if (s.last && typeof s.last === "object")
     out.last = { ok: !!s.last.ok, pick: String(s.last.pick || "").slice(0, 200) };
+  if (Array.isArray(s.picks) && s.picks.length === 3 && s.picks.every(Array.isArray))
+    out.picks = s.picks.map((row) => [0, 1, 2, 3].map((i) => (typeof row[i] === "string" ? row[i].slice(0, 200) : null)));
   if (s.counted) out.counted = true;
   if (s.submitted) out.submitted = true;
   if (s.prof && typeof s.prof === "object" && s.prof.u)
     out.prof = { u: String(s.prof.u).slice(0, 20), c: String(s.prof.c || "").slice(0, 80) };
-  if (JSON.stringify(out).length > 1500) return null;
+  if (JSON.stringify(out).length > 4000) return null;
   return out;
 }
 
