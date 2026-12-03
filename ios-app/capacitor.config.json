@@ -1,0 +1,17 @@
+{
+  "appId": "com.starterforten.daily",
+  "appName": "Starter for Ten",
+  "webDir": "www",
+  "server": {
+    "url": "https://starter-for-ten.vercel.app",
+    "cleartext": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f4f1ea",
+    "limitsNavigationsToAppBoundDomains": true
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#f4f1ea" }
+  }
+}

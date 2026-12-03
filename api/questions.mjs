@@ -15,7 +15,14 @@
 //
 // TO ADD NEW DAYS: append objects to DAYS below, one per date, in date order, then
 // redeploy. Each question is [question, correct answer, wrong, wrong, wrong].
-// lv is the difficulty: 1 Easy, 2 Medium, 3 Hard, 4 Very hard.
+// DIFFICULTY. Older quizzes use lv 1 Easy, 2 Medium, 3 Hard, 4 Very hard (out of 4).
+// From Friday 4 December 2026 the quizzes follow a crossword-style week. Add  lab  (the label shown to
+// players) and  of: 6  (the number of dots) to each new day, and write the questions to match:
+//   Monday    lv 1  lab "Easiest"           Friday    lv 5  lab "Very hard"
+//   Tuesday   lv 2  lab "Easy to moderate"  Saturday  lv 6  lab "Hardest"
+//   Wednesday lv 3  lab "Moderate"          Sunday    lv 4  lab "Large puzzle"
+//   Thursday  lv 4  lab "Hard"
+// Quizzes that are already live are never edited.
 // If the schedule runs out, the quizzes start again from the first day.
 //
 // PICTURES AND SOUNDS: any question can carry an optional sixth item, an object:
@@ -230,57 +237,57 @@ const DAYS = [
     ],
   },
   {
-    d: "2026-12-04", n: "Experiments and Epochs", lv: 3, sub: "Name the scientist",
+    d: "2026-12-04", n: "Experiments and Epochs", lv: 5, lab: "Very hard", of: 6, sub: "Name the scientist",
     s: [
-      ["In August 1774 which English clergyman and chemist heated mercuric oxide to produce a gas he called ‘dephlogisticated air’, later named oxygen by Lavoisier?", "Joseph Priestley", "Antoine Lavoisier", "Henry Cavendish", "Humphry Davy"],
-      ["Working at the Cavendish Laboratory in Cambridge, which physicist announced the discovery of the neutron in 1932 and received the Nobel Prize in Physics for it in 1935?", "James Chadwick", "Ernest Rutherford", "Enrico Fermi", "Paul Dirac"],
-      ["Writing from the island of Ternate in 1858, which naturalist sent Charles Darwin an essay outlining evolution by natural selection, prompting a joint presentation at the Linnean Society?", "Alfred Russel Wallace", "Thomas Huxley", "Joseph Hooker", "Charles Lyell"],
+      ["Working in Stockholm, which Swedish chemist discovered cerium, selenium and thorium and devised the modern system of letter symbols for the chemical elements?", "Jöns Jacob Berzelius", "Carl Wilhelm Scheele", "Torbern Bergman", "Axel Fredrik Cronstedt"],
+      ["Born in Aarhus in 1644 and working at the Paris Observatory, which Danish astronomer deduced in 1676 that light travels at a finite speed, from timings of the eclipses of Jupiter’s moon Io?", "Ole Rømer", "Tycho Brahe", "Christiaan Huygens", "Giovanni Domenico Cassini"],
+      ["Employed as a ‘computer’ at the Harvard College Observatory, which American astronomer showed in 1912 that brighter Cepheid variable stars have longer periods, a relation later used to measure the distances of galaxies?", "Henrietta Swan Leavitt", "Annie Jump Cannon", "Williamina Fleming", "Cecilia Payne-Gaposchkin"],
     ],
     r: [
       { t: "Art history", b: [
-        ["Completed in 1436 and built without a full wooden framework, the dome of Florence Cathedral was designed by which Renaissance architect?", "Filippo Brunelleschi", "Leon Battista Alberti", "Donato Bramante", "Michelangelo"],
-        ["Published on the front page of the Paris newspaper Le Figaro in February 1909, Filippo Marinetti’s manifesto launched which Italian artistic movement that celebrated speed and technology?", "Futurism", "Cubism", "Vorticism", "Dada"],
-        ["Painted between August and December 1957, Picasso’s 58 variations on ‘Las Meninas’ pay homage to which Spanish court painter?", "Diego Velázquez", "Francisco Goya", "El Greco", "Édouard Manet"],
+        ["Completed around 1515 for the Antonite monastery at Isenheim in Alsace, and now in the museum at Colmar, the Isenheim Altarpiece is the masterpiece of which German painter?", "Matthias Grünewald", "Albrecht Dürer", "Hans Holbein the Younger", "Lucas Cranach the Elder"],
+        ["Painted in Delft in 1654, the year its artist was killed in the explosion of the town’s gunpowder store, ‘The Goldfinch’ is the work of which Dutch painter, a former pupil of Rembrandt?", "Carel Fabritius", "Pieter de Hooch", "Gerard ter Borch", "Jan Steen"],
+        ["Painted in 1913 and 1914 and showing the artist embracing Alma Mahler, ‘The Bride of the Wind’ is by which Austrian Expressionist?", "Oskar Kokoschka", "Egon Schiele", "Gustav Klimt", "Max Beckmann"],
       ] },
       { t: "Linguistics", b: [
-        ["Taken from the title of a ninth-century treatise by al-Khwarizmi, the word ‘algebra’ derives from which language?", "Arabic", "Greek", "Latin", "Sanskrit"],
-        ["Strictly speaking, what term is given to an abbreviation such as ‘NATO’ or ‘laser’, formed from initial letters and pronounced as a single word?", "An acronym", "An initialism", "A portmanteau", "A backronym"],
-        ["In ‘Syntactic Structures’ (1957), which American linguist introduced transformational-generative grammar and illustrated his argument with the sentence ‘Colorless green ideas sleep furiously’?", "Noam Chomsky", "Ferdinand de Saussure", "Leonard Bloomfield", "Roman Jakobson"],
+        ["Finnish, Estonian and Hungarian belong to which language family, a group unrelated to most other European languages?", "Uralic", "Indo-European", "Turkic", "Altaic"],
+        ["Basque, spoken in the Pyrenees, is the best-known European example of what kind of language, one with no demonstrable relatives?", "A language isolate", "A creole", "A pidgin", "A substrate language"],
+        ["Speaking to the Asiatic Society in Calcutta in 1786, which British philologist observed that Sanskrit, Greek and Latin had ‘sprung from some common source’?", "Sir William Jones", "Max Müller", "Franz Bopp", "Rasmus Rask"],
       ] },
       { t: "Twentieth-century history", b: [
-        ["Held at the Livadia Palace in Crimea in February 1945, the conference of Churchill, Roosevelt and Stalin took its name from which resort town?", "Yalta", "Potsdam", "Tehran", "Casablanca"],
-        ["Known to the Americans as Operation Vittles, an airlift supplied the western sectors of a divided city after Soviet forces closed land routes in June 1948. By what name is this crisis known?", "The Berlin Blockade", "The Suez Crisis", "The Korean War", "The Cuban Missile Crisis"],
-        ["Signed in August 1975 by thirty-five states including the United States, the Soviet Union and Canada, which accords recognised the postwar frontiers of Europe and included commitments on human rights?", "The Helsinki Accords", "The Camp David Accords", "The Oslo Accords", "The Geneva Accords"],
+        ["Signed in April 1922 on the sidelines of the Genoa Conference, which treaty restored diplomatic relations between Germany and Soviet Russia?", "The Treaty of Rapallo", "The Treaty of Locarno", "The Treaty of Brest-Litovsk", "The Treaty of Sèvres"],
+        ["Which Austrian chancellor was shot dead in his own chancellery in July 1934 during an attempted coup by Austrian Nazis?", "Engelbert Dollfuss", "Kurt Schuschnigg", "Ignaz Seipel", "Karl Renner"],
+        ["Prime minister during the Hungarian Uprising of 1956, which reformist communist was tried in secret and executed in June 1958?", "Imre Nagy", "János Kádár", "Mátyás Rákosi", "Ernő Gerő"],
       ] },
     ],
   },
   {
-    d: "2026-12-05", n: "Blueprints and Laureates", lv: 3, sub: "Name the architect",
+    d: "2026-12-05", n: "Blueprints and Laureates", lv: 6, lab: "Hardest", of: 6, sub: "Name the architect",
     s: [
-      ["Standing at Poissy near Paris and completed in 1931, the Villa Savoye exemplifies the ‘five points’ of a new architecture set out by which Swiss-born architect, born Charles-Édouard Jeanneret?", "Le Corbusier", "Ludwig Mies van der Rohe", "Walter Gropius", "Alvar Aalto"],
-      ["Remodelled with onion domes for the Prince Regent between 1815 and 1823, the Royal Pavilion at Brighton is the work of which architect, who also planned Regent Street and Regent’s Park?", "John Nash", "Robert Adam", "John Soane", "William Kent"],
-      ["Completed in 1930 and briefly the tallest building in the world until the Empire State Building surpassed it in 1931, the Chrysler Building was designed by which architect?", "William Van Alen", "Raymond Hood", "Cass Gilbert", "Daniel Burnham"],
+      ["Born in Brno in 1870, which architect attacked decoration in his 1908 essay ‘Ornament and Crime’ and designed the austere Looshaus on Michaelerplatz in Vienna?", "Adolf Loos", "Otto Wagner", "Josef Hoffmann", "Joseph Maria Olbrich"],
+      ["Chosen in a competition in 1957, the ‘Plano Piloto’ for Brazil’s new capital, Brasília, was drawn up by which urban planner, working alongside the architect Oscar Niemeyer?", "Lúcio Costa", "Roberto Burle Marx", "Affonso Eduardo Reidy", "Joaquim Cardozo"],
+      ["Nicknamed ‘Greek’ for his Neoclassical manner, which Glasgow architect designed the St Vincent Street Church (1859) and the Egyptian Halls (1871)?", "Alexander Thomson", "Charles Rennie Mackintosh", "David Hamilton", "John Honeyman"],
     ],
     r: [
       { t: "Biology", b: [
-        ["During translation, which type of RNA molecule, folded into a cloverleaf shape and bearing an anticodon, delivers amino acids to the ribosome?", "Transfer RNA", "Messenger RNA", "Ribosomal RNA", "DNA polymerase"],
-        ["Named after the German-born British biochemist Hans Krebs, the citric acid cycle takes place in the matrix of which organelle?", "The mitochondrion", "The nucleus", "The Golgi apparatus", "The chloroplast"],
-        ["An Augustinian friar who worked in the gardens of his monastery at Brno, which scientist’s experiments on pea plants in the 1850s and 1860s laid the foundations of genetics?", "Gregor Mendel", "Thomas Hunt Morgan", "Francis Crick", "August Weismann"],
+        ["In 1952 which two American scientists, using bacteriophages labelled with radioactive sulphur and phosphorus, confirmed that DNA, not protein, carries genetic information?", "Alfred Hershey and Martha Chase", "Oswald Avery and Colin MacLeod", "Matthew Meselson and Franklin Stahl", "James Watson and Francis Crick"],
+        ["In ‘An Introduction to the Study of Experimental Medicine’ (1865), which French physiologist formulated the idea of the milieu intérieur, the stable internal environment of the body?", "Claude Bernard", "Louis Pasteur", "François Magendie", "Xavier Bichat"],
+        ["Awarded the Nobel Prize in Physiology or Medicine in 1983, Barbara McClintock discovered mobile genetic elements, or ‘jumping genes’, through her work on which crop?", "Maize", "Wheat", "Rice", "Barley"],
       ] },
       { t: "Nobel laureates in Literature", b: [
-        ["Cited for his mastery of narrative art, most recently displayed in ‘The Old Man and the Sea’, which American novelist won the 1954 Nobel Prize in Literature?", "Ernest Hemingway", "William Faulkner", "John Steinbeck", "Albert Camus"],
-        ["Winner of the Booker Prize in 1980 for ‘Rites of Passage’, which British novelist was awarded the Nobel Prize in Literature in 1983?", "William Golding", "Doris Lessing", "Samuel Beckett", "Nadine Gordimer"],
-        ["Born in Nagasaki in 1954 and brought up in Surrey, which novelist, author of ‘The Remains of the Day’ and ‘Never Let Me Go’, won the 2017 Nobel Prize in Literature?", "Kazuo Ishiguro", "Haruki Murakami", "Ian McEwan", "Salman Rushdie"],
+        ["Author of ‘The Captive Mind’ and a professor at Berkeley after defecting in 1951, which Polish poet won the Nobel Prize in Literature in 1980?", "Czesław Miłosz", "Wisława Szymborska", "Zbigniew Herbert", "Adam Zagajewski"],
+        ["A survivor of Auschwitz and Buchenwald, which Hungarian author of ‘Fatelessness’ won the Nobel Prize in Literature in 2002?", "Imre Kertész", "Péter Nádas", "Péter Esterházy", "Sándor Márai"],
+        ["Born on Saint Lucia and the author of the epic poem ‘Omeros’, which poet won the Nobel Prize in Literature in 1992?", "Derek Walcott", "V. S. Naipaul", "Aimé Césaire", "Édouard Glissant"],
       ] },
       { t: "European institutions", b: [
-        ["Signed in February 1992 and entering into force in November 1993, which treaty formally established the European Union?", "The Maastricht Treaty", "The Treaty of Rome", "The Treaty of Lisbon", "The Treaty of Amsterdam"],
-        ["Following the accession of Croatia in July 2013, and before the departure of the United Kingdom in 2020, how many member states did the European Union have?", "28", "27", "25", "15"],
-        ["Set up in 1959 under the Council of Europe’s Convention on Human Rights, the European Court of Human Rights sits in which French city on the Rhine?", "Strasbourg", "Luxembourg", "Brussels", "The Hague"],
+        ["Signed in April 1951 by six countries, which treaty created the European Coal and Steel Community?", "The Treaty of Paris", "The Treaty of Rome", "The Treaty of Brussels", "The Treaty of Maastricht"],
+        ["Which German jurist served as the first President of the Commission of the European Economic Community, from 1958 to 1967?", "Walter Hallstein", "Jean Monnet", "Robert Schuman", "Paul-Henri Spaak"],
+        ["Signed in Luxembourg and The Hague in 1986, the Single European Act committed member states to completing the internal market by the end of which year?", "1992", "1990", "1995", "2000"],
       ] },
     ],
   },
   {
-    d: "2026-12-06", n: "Dates with Destiny", lv: 4, sub: "Name the year",
+    d: "2026-12-06", n: "Dates with Destiny", lv: 4, lab: "Large puzzle", of: 6, sub: "Name the year",
     s: [
       ["Concluded in the Westphalian cities of Osnabrück and Münster and recognising the independence of the Dutch Republic, the Peace of Westphalia ended the Thirty Years’ War in which year?", "1648", "1618", "1659", "1713"],
       ["Issued at Fontainebleau, an edict withdrew toleration from French Protestants and prompted many Huguenots to emigrate. In which year did Louis XIV revoke the Edict of Nantes?", "1685", "1598", "1648", "1715"],
@@ -305,27 +312,27 @@ const DAYS = [
     ],
   },
   {
-    d: "2026-12-07", n: "Arias and Antarctica", lv: 2, sub: "Name the playwright",
+    d: "2026-12-07", n: "Arias and Antarctica", lv: 1, lab: "Easiest", of: 6, sub: "Name the playwright",
     s: [
+      ["Born in Stratford-upon-Avon in 1564, which playwright wrote ‘Hamlet’, ‘Macbeth’ and ‘A Midsummer Night’s Dream’?", "William Shakespeare", "Christopher Marlowe", "Ben Jonson", "Oscar Wilde"],
       ["Written in 1895 and subtitled ‘A Trivial Comedy for Serious People’, ‘The Importance of Being Earnest’ is the work of which Irish playwright?", "Oscar Wilde", "George Bernard Shaw", "Samuel Beckett", "J. M. Synge"],
-      ["First performed in Paris in 1953 and written in French, ‘Waiting for Godot’ was the work of which writer, who won the Nobel Prize in Literature in 1969?", "Samuel Beckett", "Harold Pinter", "Eugène Ionesco", "Tom Stoppard"],
-      ["Premiered at the Royal Court Theatre in 1956 and giving rise to the label ‘angry young men’, ‘Look Back in Anger’ was written by which playwright?", "John Osborne", "Arnold Wesker", "Harold Pinter", "Tom Stoppard"],
+      ["First staged in 1949, ‘Death of a Salesman’, the story of the travelling salesman Willy Loman, was written by which American playwright?", "Arthur Miller", "Tennessee Williams", "Eugene O’Neill", "Edward Albee"],
     ],
     r: [
-      { t: "Opera: name the work", b: [
-        ["Listen to the extract. From which opera, first performed in Milan in 1892, does this tenor aria come?", "Pagliacci", "Cavalleria rusticana", "La bohème", "Tosca", {"audio": "media/2026-12-07/opera-1.mp3"}],
-        ["Listen to the extract. From which opera, first performed in Venice in 1851, does this tenor aria come?", "Rigoletto", "Il trovatore", "La traviata", "Nabucco", {"audio": "media/2026-12-07/opera-2.mp3"}],
-        ["Listen to the extract. From which opera, first performed in Milan in 1832, does this tenor aria come?", "L’elisir d’amore", "Don Pasquale", "Lucia di Lammermoor", "La sonnambula", {"audio": "media/2026-12-07/opera-3.mp3"}],
+      { t: "Opera", b: [
+        ["Which Italian composer wrote the operas ‘Rigoletto’, ‘La traviata’ and ‘Aida’?", "Giuseppe Verdi", "Giacomo Puccini", "Gioachino Rossini", "Gaetano Donizetti"],
+        ["Which composer, born in Salzburg in 1756, wrote the operas ‘The Marriage of Figaro’ and ‘The Magic Flute’?", "Wolfgang Amadeus Mozart", "Ludwig van Beethoven", "Joseph Haydn", "Franz Schubert"],
+        ["In which Italian city will you find the famous opera house La Scala?", "Milan", "Rome", "Venice", "Naples"],
       ] },
       { t: "Ancient Egypt", b: [
-        ["Discovered by Howard Carter in November 1922, the tomb of which pharaoh in the Valley of the Kings yielded a golden funerary mask?", "Tutankhamun", "Ramesses II", "Akhenaten", "Khufu"],
-        ["Found in 1799 near the Mediterranean port of Rashid, which stone, inscribed with a decree in hieroglyphic, Demotic and Greek, allowed Champollion to decipher hieroglyphs in the 1820s?", "The Rosetta Stone", "The Palette of Narmer", "The Behistun Inscription", "The Moabite Stone"],
-        ["The Ptolemaic dynasty ended with the death of Cleopatra VII in 30 BC, after which Egypt became a province of which state?", "The Roman Empire", "The Persian Empire", "The Seleucid Empire", "The Kingdom of Kush"],
+        ["Discovered by Howard Carter in 1922, the tomb of which pharaoh in the Valley of the Kings contained a famous golden death mask?", "Tutankhamun", "Ramesses II", "Akhenaten", "Khufu"],
+        ["Which great river flows north through Egypt to the Mediterranean, and provided the fertile land on which ancient Egyptian civilisation depended?", "The Nile", "The Tigris", "The Euphrates", "The Jordan"],
+        ["Deciphered in the 1820s with the help of the Rosetta Stone, what name is given to the picture-based writing system of ancient Egypt?", "Hieroglyphics", "Cuneiform", "Runes", "Linear B"],
       ] },
       { t: "Polar exploration", b: [
-        ["Reaching the South Pole on 14 December 1911, which Norwegian explorer beat Robert Falcon Scott’s party by about five weeks?", "Roald Amundsen", "Otto Sverdrup", "Ernest Shackleton", "Carsten Borchgrevink"],
-        ["Led by Ernest Shackleton on the Imperial Trans-Antarctic Expedition, which ship was crushed by pack ice in the Weddell Sea in 1915?", "Endurance", "Discovery", "Terra Nova", "Nimrod"],
-        ["Awarded the Nobel Peace Prize in 1922 for his work on behalf of refugees, which Norwegian explorer led the first crossing of the Greenland ice cap in 1888?", "Fridtjof Nansen", "Knud Rasmussen", "Robert Peary", "Thor Heyerdahl"],
+        ["Reaching the South Pole in December 1911, which Norwegian explorer was the first person to get there?", "Roald Amundsen", "Fridtjof Nansen", "Ernest Shackleton", "Edmund Hillary"],
+        ["Which British naval officer led the Terra Nova Expedition, reached the South Pole in January 1912 to find the Norwegians had beaten him to it, and died on the return journey?", "Robert Falcon Scott", "Ernest Shackleton", "Douglas Mawson", "Captain James Cook"],
+        ["Which species, the largest of all the penguins, breeds through the Antarctic winter?", "The emperor penguin", "The king penguin", "The Adélie penguin", "The gentoo penguin"],
       ] },
     ],
   },
@@ -374,6 +381,8 @@ function quizFor(date, key) {
     no: quizNo(date),
     n: D.n,
     lv: D.lv,
+    lab: D.lab || "",
+    of: D.of || 4,
     sub: D.sub,
     s: D.s.map((x) => norm(x, key)),
     r: D.r.map((r) => ({ t: r.t, b: r.b.map((x) => norm(x, key)) })),
@@ -420,7 +429,7 @@ export default async function handler(req, res) {
   if (query.list) {
     const days = DAYS.filter((x) => x.d < today)
       .sort((a, b) => (a.d < b.d ? 1 : -1))
-      .map((x) => ({ d: x.d, no: quizNo(x.d), n: x.n, lv: x.lv, sub: x.sub }));
+      .map((x) => ({ d: x.d, no: quizNo(x.d), n: x.n, lv: x.lv, lab: x.lab || "", of: x.of || 4, sub: x.sub }));
     return res.status(200).json({ today, days });
   }
 

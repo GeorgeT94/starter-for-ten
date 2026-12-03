@@ -1,0 +1,22 @@
+{
+  "name": "starter-for-ten-ios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "iOS shell for Starter for Ten (Capacitor)",
+  "scripts": {
+    "setup": "bash setup.sh",
+    "sync": "npx cap sync ios",
+    "open": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/ios": "^6.1.2",
+    "@capacitor/haptics": "^6.0.1",
+    "@capacitor/local-notifications": "^6.1.0",
+    "@capacitor/status-bar": "^6.0.1",
+    "@capacitor/splash-screen": "^6.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
