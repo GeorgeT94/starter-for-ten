@@ -271,15 +271,16 @@ async function claimProfile(id, u, c) {
   if (u.length < 2) throw fail(400, "Please enter a username of at least two characters.");
   if (!ALLOWED.has(c)) throw fail(400, "Please choose a university from the list.");
   const lower = u.toLowerCase();
+  // A profile is set once, when the account is set up, and can't be changed afterwards.
+  const old = await getProfile(id);
+  if (old) {
+    if (old.u.toLowerCase() === lower && old.c === c) return old; // same details again: nothing to do
+    throw fail(409, "Your username and university are set when you create your account and can\u2019t be changed.");
+  }
   const won = await redis.hsetnx("names", lower, id);
   if (!won) {
     const owner = await redis.hget("names", lower);
     if (String(owner) !== id) throw fail(409, "That username is taken by another registered player. Please choose a different one.");
-  }
-  const old = await getProfile(id);
-  if (old && old.u.toLowerCase() !== lower) {
-    const o = await redis.hget("names", old.u.toLowerCase());
-    if (String(o) === id) await redis.hdel("names", old.u.toLowerCase());
   }
   const prof = { u, c };
   await redis.set("prof:" + id, JSON.stringify(prof));

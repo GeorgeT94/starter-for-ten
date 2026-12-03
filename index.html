@@ -132,6 +132,7 @@ a.go{display:inline-flex;align-items:center;text-decoration:none}
 .rbtns{display:flex;gap:var(--sp3);justify-content:center;flex-wrap:wrap;margin-top:var(--sp4)}
 .rbtns .go,.rbtns .alt{margin:0}
 .rcard .lbx{margin-top:var(--sp4);padding-top:var(--sp3);border-top:1px solid var(--line)}.rcard .lbx .go{margin-top:var(--sp2)}.rcard .lbx .foot{margin:0 0 var(--sp2)}
+.rn{display:flex;gap:var(--sp2);margin:var(--sp2) 0}.rn input{flex:1;min-width:0;padding:var(--sp3);font:inherit;border:1px solid var(--rule);border-radius:0;background:var(--field);color:var(--ink)}.rn .go{margin:0;padding-left:var(--sp4);padding-right:var(--sp4)}.rn[hidden]{display:none}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp2);margin:0 0 var(--sp5);text-align:center}
 .stat{border:1px solid var(--line);border-radius:0;background:var(--card);padding:var(--sp3) var(--sp1)}
 .stat b{display:block;font:700 var(--fs-xl)/1.1 var(--serif);color:var(--accent)}
@@ -170,6 +171,10 @@ body.playing .opt i{width:28px;height:28px}
 body.playing .fb{margin:var(--sp2) 0 0;font-size:.9rem;line-height:1.35}
 body.playing figure{margin-bottom:var(--sp3)}body.playing figure img{max-height:22vh}
 body.playing .snd{margin-bottom:var(--sp3)}
+.prt{display:flex;align-items:center;gap:var(--sp3)}
+.pausebtn{font:700 .68rem var(--sans);text-transform:uppercase;letter-spacing:.12em;color:var(--ink);background:transparent;border:1px solid var(--rule);border-radius:0;padding:6px 10px;min-height:32px;cursor:pointer}.pausebtn:hover{background:var(--soft)}
+.acd{margin:var(--sp4) 0;border-top:1px solid var(--rule)}.acr{display:flex;flex-direction:column;gap:2px;padding:var(--sp3) 0;border-bottom:1px solid var(--line)}
+.acr dt{font:700 .68rem var(--sans);text-transform:uppercase;letter-spacing:.12em;color:var(--mute)}.acr dd{margin:0;font:400 1.1rem var(--serif);overflow-wrap:anywhere}
 @media (max-height:700px){body.playing .stick{display:none}body.playing main{padding-top:var(--sp3)}}
 @media (max-width:480px){.nav div{gap:var(--sp3);font-size:.7rem;letter-spacing:.06em}.stats{grid-template-columns:repeat(2,1fr)}.score{font-size:3.4rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.confetti{display:none}}
@@ -206,10 +211,10 @@ AU.sb=window.supabase.createClient(c.url,c.key,{auth:{flowType:"pkce",persistSes
 AU.sb.auth.onAuthStateChange(function(ev,se){AU.user=se&&se.user||null;if(!AU.user){AU.prof=null;AU.pl=false}AUres();setTimeout(afterAuth,0)});nav()})}).catch(function(){AUres()})}
 var AUwas=null;
 function afterAuth(){nav();var nowIn=!!AU.user,chg=nowIn!==AUwas;AUwas=nowIn;if(chg&&(VIEW==="archive"||VIEW==="play")){route()}
-if(!AU.user){if(chg&&(VIEW==="acct"||(st&&!st.started&&VIEW==="game")))render();return}
+if(!AU.user){syncedFor="";if(chg&&(VIEW==="acct"||(st&&!st.started&&VIEW==="game")))render();return}
 if(AU.pl&&!chg)return;
 var old=JSON.stringify(AU.prof);
-api("GET",null,"?me=1").then(function(j){AU.prof=j.profile||null}).catch(function(){}).then(function(){AU.pl=true;nav();
+api("GET",null,"?me=1").then(function(j){AU.prof=j.profile||null}).catch(function(){}).then(function(){AU.pl=true;nav();syncProgress();
 if(chg&&!AU.prof&&VIEW==="game"&&!(st&&st.started)){location.hash="account";return}
 if(chg||JSON.stringify(AU.prof)!==old){if(VIEW==="acct"||VIEW==="lb"||(st&&!st.started&&VIEW==="game"))render()}})}
 function claim(u,c){return api("POST",{action:"profile",username:u,university:c}).then(function(j){AU.prof=j.profile;try{localStorage.setItem("uc:profile",JSON.stringify(j.profile))}catch(e){}nav();return j.profile})}
@@ -218,8 +223,31 @@ function qapi(q){return hdr().then(function(h){return fetch("/api/questions"+q,{
 function applyDay(d){clearTimeout(adv);KEY=d.d;var p=d.d.split("-");now=new Date(+p[0],+p[1]-1,+p[2]);dayN=keyN(d.d);DAY=d;
 today=d.r.map(function(rd,i){return{s:d.s[i],t:rd.t,b:rd.b}});
 st={r:0,step:0,score:0,log:[[null,null,null,null],[null,null,null,null],[null,null,null,null]],phase:"ask",done:false,last:null,started:false,t0:0,t1:0};
-if(!(PV&&d.d===PV.date)){try{var sv=localStorage.getItem("ucs5:"+d.d);if(sv){st=JSON.parse(sv)}}catch(e){}}}
-function save(){if(pv())return;try{localStorage.setItem("ucs5:"+KEY,JSON.stringify(st))}catch(e){}}
+if(!(PV&&d.d===PV.date)){try{var sv=localStorage.getItem("ucs5:"+d.d);if(sv){st=JSON.parse(sv);if(st.started&&!st.done)st.paused=true}}catch(e){}}}
+function save(){if(pv())return;try{localStorage.setItem("ucs5:"+KEY,JSON.stringify(st))}catch(e){}if(AU.user){clearTimeout(pushT);pushT=setTimeout(pushNow,6000)}}
+// ---- saved games follow a signed-in player to every device (see api/progress.mjs)
+var pushT=0,syncedFor="";
+function rk(s){var n=0;if(!s||!s.log)return -1;try{s.log.forEach(function(r){r.forEach(function(v){if(v===0||v===1)n++})})}catch(e){return -1}return(s.done?100:0)+n}
+function lsGet(d){try{return JSON.parse(localStorage.getItem("ucs5:"+d))}catch(e){return null}}
+function lsPut(d,v){try{localStorage.setItem("ucs5:"+d,JSON.stringify(v))}catch(e){}}
+function fromServer(v){if(v&&v.started&&!v.done)v.paused=true;return v}
+function papi(method,body){return hdr().then(function(h){if(body)h["Content-Type"]="application/json";return fetch("/api/progress",{method:method,headers:h,body:body?JSON.stringify(body):undefined,keepalive:!!body})}).then(function(r){if(!r.ok)throw new Error("sync");return r.json()})}
+function pushNow(){clearTimeout(pushT);if(!AU.user||pv()||!KEY||!st)return;var d=KEY;
+papi("POST",{date:d,state:st}).then(function(r){var sv=r.games&&r.games[d];if(sv&&d===KEY&&rk(sv)>rk(st)){st=fromServer(sv);lsPut(d,st);if(VIEW==="game"||VIEW==="play")render()}}).catch(function(){})}
+function rebuildStats(){var ds=[],i,k,g;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf("ucs5:")===0){g=lsGet(k.slice(5));if(g&&g.done)ds.push([k.slice(5),g.score])}}
+if(!ds.length)return;ds.sort();var o={played:ds.length,best:0,streak:0,max:0,last:""},run=0,prev="";
+ds.forEach(function(x){o.best=Math.max(o.best,x[1]);run=prev&&dayBefore(x[0])===prev?run+1:1;o.max=Math.max(o.max,run);prev=x[0]});o.streak=run;o.last=prev;
+try{localStorage.setItem("uc:stats",JSON.stringify(o))}catch(e){}}
+function syncProgress(){var id=AU.user&&AU.user.id;if(!id||syncedFor===id)return;syncedFor=id;
+papi("GET").then(function(r){var sv=r.games||{},up={},ch=false,i,k,d,l;
+Object.keys(sv).forEach(function(d){l=lsGet(d);if(rk(sv[d])>rk(l)){var v=fromServer(sv[d]);lsPut(d,v);if(d===KEY&&!pv()){st=v;ch=true}}else if(rk(l)>rk(sv[d]))up[d]=l});
+for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf("ucs5:")===0){d=k.slice(5);if(!(d in sv)){l=lsGet(d);if(l&&l.started)up[d]=l}}}
+rebuildStats();var ks=Object.keys(up).slice(0,40);if(ks.length){var g={};ks.forEach(function(x){g[x]=up[x]});papi("POST",{games:g}).catch(function(){})}
+if(DAY&&(ch||(!st.started&&VIEW==="game")))render()}).catch(function(){syncedFor=""})}
+function clearLocal(){var ks=[],i,k;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&(k.indexOf("ucs5:")===0||k==="uc:stats"||k==="uc:profile"))ks.push(k)}ks.forEach(function(x){try{localStorage.removeItem(x)}catch(e){}})}
+// ---- pause: leaving the game (or the page) pauses it; Resume picks up where the player was
+function pauseIfPlaying(){if(st&&st.started&&!st.done&&!st.paused&&!pv()&&(VIEW==="game"||VIEW==="play")){clearTimeout(adv);st.paused=true;save();pushNow();return true}return false}
+function pauseGame(){clearTimeout(adv);st.paused=true;save();pushNow();window.scrollTo(0,0);render()}
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e}
 function cur(){var s=today[st.r];return st.step===0?s.s:s.b[st.step-1]}
 function board(){var t=document.getElementById("board");t.innerHTML="";
@@ -229,18 +257,18 @@ for(var k=0;k<4;k++){var td=el("td"),bx=el("span","box"+(L[k]===1?" ok":L[k]===0
 bx.textContent=L[k]===1?"✓":L[k]===0?"✗":"";if(k>0&&L[0]===0)bx.style.opacity=".35";td.appendChild(bx);tr.appendChild(td)}b.appendChild(tr)});t.appendChild(b)}
 function pvBar(){var b=document.getElementById("pvbar"),on=pv()&&(VIEW==="game"||VIEW==="play");b.hidden=!on;if(on)b.textContent="Preview mode: "+now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+". Nothing is saved and no score is sent to the leaderboard."}
 var LQ="";
-function render(){var S=document.getElementById("stage"),bd=document.getElementById("board");S.innerHTML="";document.body.classList.toggle("playing",!!((VIEW==="game"||VIEW==="play")&&st&&st.started&&!st.done));pvBar();S.setAttribute("data-fade","1");S.setAttribute("data-r",(VIEW==="game"||VIEW==="play")&&st&&st.started&&!st.done?st.r:0);
+function render(){var S=document.getElementById("stage"),bd=document.getElementById("board");S.innerHTML="";document.body.classList.toggle("playing",!!((VIEW==="game"||VIEW==="play")&&st&&st.started&&!st.done&&!st.paused));pvBar();S.setAttribute("data-fade","1");S.setAttribute("data-r",(VIEW==="game"||VIEW==="play")&&st&&st.started&&!st.done?st.r:0);
 if(VIEW==="acct"){bd.hidden=true;return acctView(S)}
 if(VIEW==="lb"){bd.hidden=true;return lbView(S)}
 if(VIEW==="archive"){bd.hidden=true;return archiveView(S)}
 bd.hidden=true;
-if(!st.started){LQ="";return intro(S)}
+if(!st.started||(st.paused&&!st.done)){LQ="";return intro(S)}
 var qk=KEY+"|"+st.r+"|"+st.step+"|"+(st.done?1:0);S.setAttribute("data-fade",qk!==LQ?"1":"0");LQ=qk;
 board();
 if(st.done){return finish(S)}
 var set=today[st.r],q=cur();
 var ps=el("div","pstrip"),pg=el("div","pips");pg.setAttribute("aria-hidden","true");for(var pr=0;pr<3;pr++){var gp=el("span","pgrp"+(pr===st.r?" on":""));for(var pk=0;pk<4;pk++){var L=st.log[pr][pk];gp.appendChild(el("i","pip"+(L===1?" ok":L===0?" bad":"")))}pg.appendChild(gp)}
-ps.appendChild(pg);ps.appendChild(el("span","pscore",st.score+" / 75"));S.appendChild(ps);
+ps.appendChild(pg);var prt=el("div","prt"),pbn=el("button","pausebtn","Pause");pbn.type="button";pbn.setAttribute("aria-label","Pause the game and come back later");pbn.onclick=pauseGame;prt.appendChild(el("span","pscore",st.score+" / 75"));prt.appendChild(pbn);ps.appendChild(prt);S.appendChild(ps);
 S.appendChild(el("p","tag",st.step===0?"Starter for ten. "+DAY.sub+". Round "+(st.r+1)+" of 3":"Bonus "+st.step+" of 3 on "+set.t+". Five points"));
 S.appendChild(el("p","q",q.q));
 if(q.img){var f=el("figure"),im=el("img");im.src=q.img;im.alt=q.alt||"Picture for this question";f.appendChild(im);if(q.cap)f.appendChild(el("figcaption","",q.cap));S.appendChild(f)}
@@ -292,6 +320,9 @@ box.appendChild(jb);if(!o.noskip){box.appendChild(document.createElement("br"));
 function intro(S){var arch=KEY!==LIVE||pv(),prof={};if(!AU.user){try{prof=JSON.parse(localStorage.getItem("uc:profile"))||{}}catch(e){}}else if(AU.prof)prof={u:AU.prof.u,c:AU.prof.c};
 if(AU.user&&!AU.pl&&!arch){S.appendChild(el("p","stand","Loading your account\u2026"));return}
 S.appendChild(el("p","kick",now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+(pv()?" \u00b7 Preview":arch?" \u00b7 Archive":"")));
+if(st.started&&st.paused&&!st.done){S.appendChild(el("h2","","Game paused"));S.appendChild(el("p","stand",DAY.n+". You\u2019re in round "+(st.r+1)+" of 3, with "+st.score+" of 75 points so far. Your place is saved"+(AU.user?" on your account, so you can carry on from any device.":" on this device.")));
+var rb=el("button","go","Resume");rb.onclick=function(){st.paused=false;save();window.scrollTo(0,0);render()};S.appendChild(rb);
+if(AU.on&&!AU.user&&!arch){var pg2=el("p","foot","");pg2.appendChild(document.createTextNode("Want to carry on from another device? "));var pa2=el("a","","Sign in");pa2.href="#account";pg2.appendChild(pa2);pg2.appendChild(document.createTextNode(" to keep your games on every device."));S.appendChild(pg2)}return}
 S.appendChild(el("h2","",DAY.n));
 var lv=el("p","lvl");lv.appendChild(el("span","","Quiz No. "+DAY.no+" \u00b7 Difficulty: "+LV[DAY.lv-1]));lv.appendChild(el("span","dots"," "+dots(DAY.lv)));S.appendChild(lv);
 S.appendChild(el("p","stand","Answer three starter questions for 10 points each. Get a starter right and you win three bonus questions on a set topic, worth 5 points each. That\u2019s twelve questions and 75 points in all. No conferring."));
@@ -302,7 +333,7 @@ b.onclick=go1;
 if(AU.on&&!AU.user&&!arch){var sg=el("p","foot","");sg.appendChild(document.createTextNode("Playing as a guest. "));var sa=el("a","","Sign in (optional)");sa.href="#account";sg.appendChild(sa);sg.appendChild(document.createTextNode(" to keep your username on every device and reserve it."));S.appendChild(sg)}
 S.appendChild(b);var hw=el("p","foot","");var hb=el("button","lnk","How to play");hb.type="button";hb.onclick=function(){openModal("how")};hw.appendChild(hb);S.appendChild(hw)}
 function hdr(){var h={};if(!(AU.sb&&AU.user))return Promise.resolve(h);return AU.sb.auth.getSession().then(function(r){var x=r.data&&r.data.session;if(x)h.Authorization="Bearer "+x.access_token;return h}).catch(function(){return h})}
-function api(method,body,q){return hdr().then(function(h){if(body)h["Content-Type"]="application/json";return fetch("/api/leaderboard"+(q||""),{method:method,headers:h,body:body?JSON.stringify(body):undefined})}).catch(function(){throw new Error("The leaderboard isn\u2019t available right now.")}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||"The leaderboard isn\u2019t available right now.");return j})})}
+function api(method,body,q){return hdr().then(function(h){if(body)h["Content-Type"]="application/json";return fetch("/api/leaderboard"+(q||""),{method:method,headers:h,body:body?JSON.stringify(body):undefined})}).catch(function(){throw new Error("The leaderboard isn\u2019t available right now.")}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok){var er=new Error(j.error||"The leaderboard isn\u2019t available right now.");er.status=r.status;throw er}return j})})}
 var LBT="day";
 function showLB(box,prof,tab){var info=el("p","foot","Loading\u2026");box.appendChild(info);
 api("GET",null,"?view="+tab).then(function(d){if(tab!==LBT)return;
@@ -335,15 +366,21 @@ b.disabled=true;m.className="lbm";m.textContent="";AU.sb.auth.signInWithOtp({ema
 f.appendChild(b);f.appendChild(m);
 if(AU.google){var g=el("button","go alt","Continue with Google");g.style.marginLeft="0";g.style.marginTop="0";g.onclick=function(){AU.sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin}})};f.appendChild(g)}
 S.appendChild(f);var gb=el("a","","Continue as a guest");gb.href="#game";var fp=el("p","foot","");fp.appendChild(gb);S.appendChild(fp);return}
-var first=!AU.prof;S.appendChild(el("h2","",first?"Finish setting up your account":"Your account"));
-S.appendChild(el("p","stand",first?"Choose the username and university that will appear on the leaderboards. You\u2019re signed in as "+(AU.user.email||"your account")+".":"Signed in as "+(AU.user.email||"your account")+"."));
-var pf=el("div","acc lbf"),l1=el("label","","Username"),un=el("input");un.type="text";un.maxLength=20;un.autocomplete="off";un.value=AU.prof?AU.prof.u:"";l1.appendChild(un);pf.appendChild(l1);
-var l2=el("label","","University or college"),sel=combo(AU.prof&&AU.prof.c);l2.appendChild(sel.wrap);pf.appendChild(l2);
-var pm=el("p","lbm",""),sv=el("button","go",first?"Save and continue":"Save"),so=el("button","go alt","Sign out");sv.style.marginTop="0";so.style.marginLeft="0";so.style.marginTop="0";
+if(!AU.pl){S.appendChild(el("p","stand","Loading your account\u2026"));return}
+var first=!AU.prof,so=el("button","go alt","Sign out");so.style.marginLeft="0";
+so.onclick=function(){so.disabled=true;clearTimeout(pushT);AU.sb.auth.signOut().then(function(){clearLocal();if(DAY)applyDay(DAY);location.hash="game";route()})};
+if(first){S.appendChild(el("h2","","Finish setting up your account"));
+S.appendChild(el("p","stand","Choose the username and university that will appear on the leaderboards. You\u2019re signed in as "+(AU.user.email||"your account")+". Once saved, they can\u2019t be changed."));
+var pf=el("div","acc lbf"),l1=el("label","","Username"),un=el("input");un.type="text";un.maxLength=20;un.autocomplete="off";l1.appendChild(un);pf.appendChild(l1);
+var l2=el("label","","University or college"),sel=combo("");l2.appendChild(sel.wrap);pf.appendChild(l2);
+var pm=el("p","lbm",""),sv=el("button","go","Save and continue");sv.style.marginTop="0";so.style.marginTop="0";
 sv.onclick=function(){var u=un.value.trim().replace(/\s+/g," "),cv=sel.get();pm.className="lbm";if(u.length<2){pm.textContent="Please enter a username of at least two characters.";return}if(!cv){pm.textContent="Please choose your university or college from the list.";return}
-sv.disabled=true;pm.textContent="";var wasFirst=!AU.prof;claim(u,cv).then(function(){sv.disabled=false;if(wasFirst){location.hash="game";return}pm.className="foot";pm.textContent="Saved."}).catch(function(e){sv.disabled=false;pm.textContent=e.message})};
-so.onclick=function(){so.disabled=true;AU.sb.auth.signOut().then(function(){location.hash="game"})};
-pf.appendChild(pm);pf.appendChild(sv);pf.appendChild(so);S.appendChild(pf)}
+sv.disabled=true;pm.textContent="";claim(u,cv).then(function(){location.hash="game"}).catch(function(e){sv.disabled=false;pm.textContent=e.message})};
+pf.appendChild(pm);pf.appendChild(sv);pf.appendChild(so);S.appendChild(pf);return}
+S.appendChild(el("h2","","Your account"));
+var dl=el("dl","acd");[["Email",AU.user.email||"\u2014"],["Username",AU.prof.u],["University or college",AU.prof.c]].forEach(function(x){var r=el("div","acr");r.appendChild(el("dt","",x[0]));r.appendChild(el("dd","",x[1]));dl.appendChild(r)});S.appendChild(dl);
+S.appendChild(el("p","foot","Your email, username and university are set when you create your account and can\u2019t be changed. Your games and stats are saved to your account, so they\u2019re the same on every device."));
+S.appendChild(so)}
 function loginPrompt(S){S.appendChild(el("p","kick","Archive"));S.appendChild(el("h2","","Sign in to view the archive"));
 S.appendChild(el("p","stand","The archive of past quizzes is for registered players. Signing in is free: we\u2019ll email you a link, with no password to remember. Today\u2019s quiz and the leaderboards stay open to everyone."));
 var a=el("a","go","Sign in");a.href="#account";S.appendChild(a)}
@@ -367,7 +404,7 @@ if(AU.on){var on=VIEW==="acct",ac=el("a","acct"+(on?" on":""),AU.user?(AU.prof?A
 function setView(){var h=(location.hash||"").slice(1),m=/^archive-(\d{4}-\d{2}-\d{2})$/.exec(h);var lm=/^leaderboard(?:-(day|week|uni))?$/.exec(h);if(lm)LBT=lm[1]||"day";VIEW=h==="account"?"acct":lm?"lb":h==="archive"?"archive":m?"play":"game";return m?m[1]:""}
 function say(t){document.getElementById("board").hidden=true;var S=document.getElementById("stage");S.innerHTML="";var d=el("div","empty");d.appendChild(el("p","stand",t));S.appendChild(d)}
 function fail(e){document.getElementById("board").hidden=true;var S=document.getElementById("stage");S.innerHTML="";var d=el("div","empty");d.appendChild(el("p","kick","Something went wrong"));d.appendChild(el("p","stand",e.message));var b=el("button","go","Try again");b.onclick=function(){route()};d.appendChild(b);S.appendChild(d)}
-function route(){clearTimeout(adv);var tok=++RT,arch=setView();nav();window.scrollTo(0,0);
+function route(){clearTimeout(adv);pauseIfPlaying();var tok=++RT,arch=setView();nav();window.scrollTo(0,0);
 if(!LIVE){say("Loading today’s quiz…");return qapi("").then(function(d){LIVE=d.today;QC[d.d]=d;if(tok===RT)go(tok,arch)}).catch(function(e){if(tok===RT)fail(e)})}
 go(tok,arch)}
 function go(tok,arch){if(VIEW==="lb"||VIEW==="archive"||VIEW==="acct")return render();
@@ -380,8 +417,9 @@ if(QC[want]){applyDay(QC[want]);return render()}
 say("Loading the questions…");
 qapi("?date="+want+(PV&&want===PV.date&&PV.key?"&key="+encodeURIComponent(PV.key):"")).then(function(d){QC[d.d]=d;if(tok===RT){applyDay(d);render()}}).catch(function(e){if(tok!==RT)return;if(e.code==="login"){document.getElementById("board").hidden=true;var LS=document.getElementById("stage");LS.innerHTML="";loginPrompt(LS);return}fail(e)})}
 var subbing=false,subErr="";
-function submitScore(done){if(KEY!==LIVE||pv()||st.submitted||subbing||!st.prof)return;subbing=true;subErr="";
-api("POST",{username:st.prof.u,university:st.prof.c,score:st.score,date:KEY}).then(function(){st.submitted=true;save()}).catch(function(e){subErr=e.message}).then(function(){subbing=false;if(done)done()})}
+var subTaken=false;
+function submitScore(done){if(KEY!==LIVE||pv()||st.submitted||subbing||!st.prof)return;subbing=true;subErr="";subTaken=false;
+api("POST",{username:st.prof.u,university:st.prof.c,score:st.score,date:KEY}).then(function(){st.submitted=true;save()}).catch(function(e){subErr=e.message;subTaken=e.status===409&&!AU.user}).then(function(){subbing=false;if(done)done()})}
 function finalLB(S){if(pv()){var pb=el("div","lbx"),pa=el("button","go","Play this preview again");pb.appendChild(el("p","foot","Preview mode: this score was not saved or sent to the leaderboard."));pa.onclick=function(){applyDay(QC[KEY]);render()};pb.appendChild(pa);S.appendChild(pb);return}
 if(KEY!==LIVE){var bx=el("div","lbx"),ba=el("a","go","Back to the archive");bx.appendChild(el("p","foot","Archive games don’t count towards the leaderboard."));ba.href="#archive";bx.appendChild(ba);S.appendChild(bx);return}
 if(!st.prof){var gp=getProf();if(gp){st.prof=gp;save()}}
@@ -389,16 +427,22 @@ var box=el("div","lbx"),msg=el("p","foot",""),rt=el("button","go alt","Try again
 function paint(){if(!st.prof){msg.textContent="Join the leaderboard to add your score.";rt.hidden=true;return}
 if(st.submitted){msg.textContent="Your score has been added to this week\u2019s leaderboard.";rt.hidden=true}
 else if(subbing){msg.textContent="Saving your score\u2026";rt.hidden=true}
-else{msg.textContent=(subErr||"Your score hasn\u2019t been saved yet.");rt.hidden=false}}
+else if(subTaken){msg.textContent="\u201c"+st.prof.u+"\u201d now belongs to a registered player. Choose another name to save your score.";rt.hidden=true;rn.hidden=false;rsi.hidden=false;return}
+else{msg.textContent=(subErr||"Your score hasn\u2019t been saved yet.");rt.hidden=false}rn.hidden=true;rsi.hidden=true}
+var rn=el("div","rn"),rin=el("input"),rgo=el("button","go","Use this name"),rsi=el("p","foot","");rin.type="text";rin.maxLength=20;rin.autocomplete="off";rin.placeholder="New username";rin.setAttribute("aria-label","New username");rn.appendChild(rin);rn.appendChild(rgo);rn.hidden=true;
+if(AU.on){rsi.appendChild(document.createTextNode("Is that your name? "));var rsa=el("a","","Sign in");rsa.href="#account";rsi.appendChild(rsa);rsi.appendChild(document.createTextNode(" to use it."))}rsi.hidden=true;
+rgo.onclick=function(){var nu=rin.value.trim().replace(/\s+/g," ");if(nu.length<2){msg.textContent="Please enter a username of at least two characters.";return}
+rgo.disabled=true;api("GET",null,"?name="+encodeURIComponent(nu)).then(function(j){if(j.taken)throw new Error("That username belongs to a registered player. Try another.")},function(){return 0}).then(function(){st.prof={u:nu,c:st.prof.c};try{localStorage.setItem("uc:profile",JSON.stringify(st.prof))}catch(e){}save();rgo.disabled=false;rin.value="";submitScore(paint);paint()}).catch(function(e){rgo.disabled=false;msg.textContent=e.message})};
+rin.onkeydown=function(e){if(e.key==="Enter")rgo.click()};
 rt.onclick=function(){submitScore(paint);paint()};
-box.appendChild(msg);if(!st.prof){v.textContent="Join the leaderboard"}box.appendChild(v);if(st.prof)box.appendChild(rt);S.appendChild(box);
+box.appendChild(msg);box.appendChild(rn);box.appendChild(rsi);if(!st.prof){v.textContent="Join the leaderboard"}box.appendChild(v);if(st.prof)box.appendChild(rt);S.appendChild(box);
 if(!st.submitted&&!subbing){submitScore(paint)}paint()}
 var JD=false,adv=0,SITE="https://starter-for-ten.vercel.app";
 function lastStep(){return st.r===2&&(st.step===3||(st.step===0&&!st.last.ok))}
 function answer(o){var q=cur(),ok=o===q.a;st.log[st.r][st.step]=ok?1:0;if(ok)st.score+=st.step===0?10:5;st.last={ok:ok,pick:o};st.phase="fb";save();render()}
 function advance(){clearTimeout(adv);if(st.phase!=="fb"||(VIEW!=="game"&&VIEW!=="play"))return;var ok=st.last.ok;
 if(st.step===0&&ok){st.step=1}else if(st.step>0&&st.step<3){st.step++}else{if(st.r===2){st.done=true;st.t1=Date.now();JD=true}else{st.r++;st.step=0}}
-st.phase="ask";save();render()}
+st.phase="ask";save();if(st.done)pushNow();render()}
 function stats(){try{return JSON.parse(localStorage.getItem("uc:stats"))||{}}catch(e){return{}}}
 function dayBefore(d){return new Date(keyN(d)*864e5-864e5).toISOString().slice(0,10)}
 function curStreak(){var s0=stats();if(!s0.last)return 0;return(s0.last===LIVE||s0.last===dayBefore(LIVE))?(s0.streak||0):0}
@@ -410,7 +454,7 @@ S.appendChild(c);setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(
 var MODALS={
 how:["How to play",[["p","Each day brings a new quiz of twelve multiple-choice questions."],["ol",["Answer three starter questions on one subject. Each is worth 10 points.","Get a starter right and you win three bonus questions on a different topic, worth 5 points each.","Get a starter wrong and you move straight on to the next round.","The most you can score is 75 points."]],["p","There is no Next button: the game moves on by itself. No conferring."],["p","Sign in is optional. Without it you can still play, but the archive of past quizzes is for registered players. Archive games and previews never count towards the leaderboards."]]],
 about:["About",[["p","Starter for Ten is a daily quiz in the spirit of a university quiz show. A new quiz appears every day at midnight, UK time, and the questions get harder as the week goes on."],["p","Each quiz has a name and a difficulty rating. Climb the weekly leaderboard, or play for your university or college."],["p","It is an independent game and is not affiliated with any broadcaster or programme."]]],
-priv:["Privacy",[["p","A plain-language summary of what this game keeps."],["ul",["Playing needs no account. Your progress and streak stats are stored only in your own browser.","If you play for the leaderboard, the username and university you choose, and your scores, are stored and shown publicly on the leaderboards.","If you sign in, your email address is held by our sign-in provider so that you can sign in. It is not shown to other players. Signing in with Google shares only your email address with us.","We use anonymous, cookie-free page-view statistics to see how many people play."]]]]};
+priv:["Privacy",[["p","A plain-language summary of what this game keeps."],["ul",["Playing needs no account. Without one, your progress and streak stats are stored only in your own browser.","If you sign in, your games and scores are also saved to your account so they are the same on every device. They are not shown to other players.","If you play for the leaderboard, the username and university you choose, and your scores, are stored and shown publicly on the leaderboards.","If you sign in, your email address is held by our sign-in provider so that you can sign in. It is not shown to other players. Signing in with Google shares only your email address with us.","We use anonymous, cookie-free page-view statistics to see how many people play."]]]]};
 function openModal(k){var m=MODALS[k],d=document.getElementById("dlg");if(!m||!d)return;d.innerHTML="";var h=el("h2","",m[0]);h.id="dlgt";d.appendChild(h);
 m[1].forEach(function(x){if(x[0]==="p"){d.appendChild(el("p","",x[1]))}else{var l=el(x[0]);x[1].forEach(function(t){l.appendChild(el("li","",t))});d.appendChild(l)}});
 var c=el("button","go","Close");c.type="button";c.onclick=function(){closeModal()};d.appendChild(c);
@@ -445,7 +489,10 @@ function tick(){var n=new Date(),nx=new Date(n.getFullYear(),n.getMonth(),n.getD
 tick();setInterval(tick,30000)}
 var TL=["Est. 2026 \u00b7 A daily quiz","Fingers on buzzers. No conferring.","Starter for ten, no conferring","Swot up and play on","Mind the gap between you and 75"];(function(){var e=document.getElementById("est");if(e)e.textContent=TL[keyN(new Date().toISOString().slice(0,10))%TL.length]})();
 var fh=document.getElementById("fl-how"),fa=document.getElementById("fl-about"),fp=document.getElementById("fl-priv");fh.onclick=function(){openModal("how")};fa.onclick=function(){openModal("about")};fp.onclick=function(){openModal("priv")};
-window.addEventListener("hashchange",route);loadAuth();route();
+window.addEventListener("hashchange",route);
+document.addEventListener("visibilitychange",function(){if(document.hidden){pauseIfPlaying()}else if(st&&st.started&&!st.done&&st.paused&&(VIEW==="game"||VIEW==="play")){render()}});
+window.addEventListener("pagehide",function(){pauseIfPlaying()});
+loadAuth();route();
 </script>
 </body>
 </html>
