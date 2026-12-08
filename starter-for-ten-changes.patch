@@ -1,0 +1,349 @@
+diff --git a/api/questions.mjs b/api/questions.mjs
+index 06c9654..fe34db7 100644
+--- a/api/questions.mjs
++++ b/api/questions.mjs
+@@ -336,6 +336,331 @@ const DAYS = [
+       ] },
+     ],
+   },
++  {
++    d: "2026-12-08", n: "Reels and Rivers", lv: 2, lab: "Easy to moderate", of: 6, sub: "Name the film director",
++    s: [
++      ["Based on a novel by Peter Benchley and released in 1975, ‘Jaws’ is often described as the first summer blockbuster. Which director followed it in 1977 with ‘Close Encounters of the Third Kind’?", "Steven Spielberg", "George Lucas", "Martin Scorsese", "Francis Ford Coppola"],
++      ["Adapted from a 1959 novel by Robert Bloch and filmed in black and white, ‘Psycho’ was released in 1960. Which director, who makes a cameo appearance in it, made the film?", "Alfred Hitchcock", "Orson Welles", "Billy Wilder", "Stanley Kubrick"],
++      ["In 2020 the film ‘Parasite’ became the first non-English-language winner of the Academy Award for Best Picture. Which South Korean director made it?", "Bong Joon-ho", "Park Chan-wook", "Hirokazu Kore-eda", "Lee Chang-dong"],
++    ],
++    r: [
++      { t: "Rivers", b: [
++        ["Flowing through Oxford, Reading and London on its way to the North Sea, which is the longest river wholly within England?", "The Thames", "The Severn", "The Trent", "The Great Ouse"],
++        ["Flowing through Baghdad, which river, together with the Euphrates, gave ancient Mesopotamia its name, meaning ‘the land between the rivers’?", "The Tigris", "The Jordan", "The Orontes", "The Indus"],
++        ["The Danube, which passes through Vienna, Budapest and Belgrade, empties into which sea through a delta in Romania and Ukraine?", "The Black Sea", "The Baltic Sea", "The Caspian Sea", "The Adriatic Sea"],
++      ] },
++      { t: "Cricket", b: [
++        ["Home of the Marylebone Cricket Club and often called the ‘Home of Cricket’, which ground is found in St John’s Wood, north London?", "Lord’s", "The Oval", "Headingley", "Trent Bridge"],
++        ["Which England all-rounder, nicknamed ‘Beefy’, scored an unbeaten 149 at Headingley in 1981 as England won a Test after following on?", "Ian Botham", "Graham Gooch", "David Gower", "Mike Gatting"],
++        ["Sir Donald Bradman retired after the 1948 Oval Test with a career Test batting average of 99.94. Needing four runs in his final innings to average 100, how many did he score?", "None", "One", "Two", "Three"],
++      ] },
++      { t: "Greek mythology", b: [
++        ["Which Athenian hero killed the Minotaur in the Labyrinth on Crete, with the help of a ball of thread from Ariadne?", "Theseus", "Perseus", "Heracles", "Jason"],
++        ["Which Titan was punished by Zeus, chained to a rock where an eagle ate his liver each day, for stealing fire and giving it to humankind?", "Prometheus", "Atlas", "Epimetheus", "Cronus"],
++        ["Which winged horse sprang from the body of Medusa when Perseus cut off her head?", "Pegasus", "Arion", "Bucephalus", "Xanthos"],
++      ] },
++    ],
++  },
++  {
++    d: "2026-12-09", n: "Capitals and Cabinets", lv: 3, lab: "Moderate", of: 6, sub: "Name the capital city",
++    s: [
++      ["Chosen by Queen Victoria in 1857 and now home to Parliament Hill, which city on the Ontario–Quebec border is the capital of Canada?", "Ottawa", "Toronto", "Montreal", "Quebec City"],
++      ["Made capital in 1923, replacing Constantinople, which city on the Anatolian plateau is the capital of Turkey?", "Ankara", "Istanbul", "Izmir", "Bursa"],
++      ["In 2005 the government of Myanmar began moving its administration from Yangon to a purpose-built city in the centre of the country. What is that capital called?", "Naypyidaw", "Mandalay", "Bago", "Pathein"],
++    ],
++    r: [
++      { t: "British prime ministers", b: [
++        ["Nicknamed ‘Supermac’, which Conservative succeeded Anthony Eden in 1957 and told the nation that most of its people had ‘never had it so good’?", "Harold Macmillan", "Alec Douglas-Home", "Edward Heath", "Rab Butler"],
++        ["In January 1924 which Scottish politician became the first Labour prime minister?", "Ramsay MacDonald", "Clement Attlee", "Keir Hardie", "Arthur Henderson"],
++        ["Shot in the lobby of the House of Commons in May 1812, which prime minister is the only one to have been assassinated?", "Spencer Perceval", "Lord Liverpool", "George Canning", "William Pitt the Younger"],
++      ] },
++      { t: "Botany", b: [
++        ["Which green pigment in plant cells absorbs light, mainly red and blue wavelengths, to drive photosynthesis?", "Chlorophyll", "Carotene", "Xanthophyll", "Anthocyanin"],
++        ["To which family of plants do wheat, rice, maize and bamboo all belong?", "The grasses", "The legumes", "The daisies", "The palms"],
++        ["Which Swedish botanist devised the system of binomial names for species, set out in his ‘Species Plantarum’ of 1753?", "Carl Linnaeus", "Joseph Dalton Hooker", "Asa Gray", "Alexander von Humboldt"],
++      ] },
++      { t: "Jazz", b: [
++        ["Born in New Orleans and nicknamed ‘Satchmo’, which trumpeter and singer recorded ‘What a Wonderful World’ in 1967?", "Louis Armstrong", "Duke Ellington", "Count Basie", "Cab Calloway"],
++        ["Recorded in 1959 with John Coltrane and Bill Evans, ‘Kind of Blue’ is often cited as the best-selling jazz album ever. Which trumpeter led the sessions?", "Miles Davis", "Chet Baker", "Dizzy Gillespie", "Clifford Brown"],
++        ["Written in 5/4 time and released in 1959 on the album ‘Time Out’, ‘Take Five’ was composed by which saxophonist in the Dave Brubeck Quartet?", "Paul Desmond", "Charlie Parker", "Cannonball Adderley", "Gerry Mulligan"],
++      ] },
++    ],
++  },
++  {
++    d: "2026-12-10", n: "Battlefields and Binary", lv: 4, lab: "Hard", of: 6, sub: "Name the battle",
++    s: [
++      ["In June 1757 Robert Clive’s East India Company force defeated the Nawab of Bengal, Siraj ud-Daulah, in a battle that opened the way to British rule in Bengal. Which battle was it?", "Plassey", "Buxar", "Seringapatam", "Assaye"],
++      ["Fought in September 31 BC off the west coast of Greece, which naval battle saw Octavian’s fleet under Agrippa defeat Mark Antony and Cleopatra?", "Actium", "Pharsalus", "Philippi", "Cannae"],
++      ["On 7 October 1571 a fleet of the Holy League, led by Don John of Austria, destroyed the Ottoman navy in the Gulf of Patras. The writer Miguel de Cervantes was wounded in which battle?", "Lepanto", "Salamis", "Trafalgar", "Navarino"],
++    ],
++    r: [
++      { t: "Computing", b: [
++        ["Described in Ada Lovelace’s notes of 1843, which general-purpose mechanical computer, designed by Charles Babbage but never completed, was to be driven by punched cards?", "The Analytical Engine", "The Difference Engine", "The Jacquard loom", "Colossus"],
++        ["Created by Dennis Ritchie at Bell Labs in the early 1970s and used to rewrite the Unix operating system, which programming language was named as the successor to Ken Thompson’s B?", "C", "B", "Pascal", "ALGOL"],
++        ["While working at CERN in March 1989, which British scientist proposed the system of linked hypertext documents that became the World Wide Web?", "Tim Berners-Lee", "Vint Cerf", "Bob Kahn", "Donald Davies"],
++      ] },
++      { t: "Norse mythology", b: [
++        ["In Norse myth, which monstrous wolf, a son of Loki, is destined to swallow Odin at Ragnarök?", "Fenrir", "Sköll", "Hati", "Garm"],
++        ["Which 13th-century Icelandic chieftain and historian wrote the ‘Prose Edda’, our chief source for Norse mythology?", "Snorri Sturluson", "Saxo Grammaticus", "Ari Þorgilsson", "Egill Skallagrímsson"],
++        ["Which goddess, wife of the poet-god Bragi, keeps the apples that keep the gods young?", "Idunn", "Frigg", "Freyja", "Sif"],
++      ] },
++      { t: "Tennis", b: [
++        ["In the Silver Jubilee year of 1977 which British player won the Wimbledon ladies’ singles title?", "Virginia Wade", "Sue Barker", "Ann Jones", "Angela Mortimer"],
++        ["Which Australian won the calendar-year Grand Slam in both 1962 and 1969, the only man to do so twice?", "Rod Laver", "Ken Rosewall", "John Newcombe", "Roy Emerson"],
++        ["Which Swedish player won five consecutive Wimbledon men’s singles titles between 1976 and 1980?", "Björn Borg", "Mats Wilander", "Stefan Edberg", "Ilie Năstase"],
++      ] },
++    ],
++  },
++  {
++    d: "2026-12-11", n: "Voyages and Vaccines", lv: 5, lab: "Very hard", of: 6, sub: "Name the explorer",
++    s: [
++      ["After Magellan was killed in the Philippines in 1521, which Basque navigator took command of the ‘Victoria’ and brought her home to Spain in 1522, completing the first circumnavigation of the globe?", "Juan Sebastián Elcano", "Antonio Pigafetta", "Gonzalo Gómez de Espinosa", "Álvaro de Mesquita"],
++      ["Which Danish-born explorer in Russian service sailed through the strait between Asia and North America in 1728 and died on an island in the Commander group after being shipwrecked in 1741?", "Vitus Bering", "Semyon Dezhnev", "Otto von Kotzebue", "Adam Johann von Krusenstern"],
++      ["Which Scottish explorer, who travelled up the Niger in 1795–97 and again in 1805–06, drowned in the river’s rapids at Bussa?", "Mungo Park", "David Livingstone", "James Bruce", "Hugh Clapperton"],
++    ],
++    r: [
++      { t: "Geography of Asia", b: [
++        ["The world’s second-highest mountain, K2, lies on the border of Pakistan and which other country?", "China", "India", "Nepal", "Afghanistan"],
++        ["Which strait, one of the busiest shipping lanes in the world, separates the Malay Peninsula from the Indonesian island of Sumatra?", "The Strait of Malacca", "The Sunda Strait", "The Lombok Strait", "The Makassar Strait"],
++        ["Fed by the Amu Darya and Syr Darya, which Central Asian inland sea, shared by Kazakhstan and Uzbekistan, has shrunk dramatically since the 1960s after its rivers were diverted for irrigation?", "The Aral Sea", "The Caspian Sea", "Lake Balkhash", "Lake Issyk-Kul"],
++      ] },
++      { t: "Byzantine history", b: [
++        ["Reigning from 976 to 1025, which emperor crushed the Bulgarians at the Battle of Kleidion in 1014 and earned the nickname ‘the Bulgar-slayer’?", "Basil II", "Alexios I Komnenos", "Nikephoros II Phokas", "Romanos IV Diogenes"],
++        ["Which emperor, who reigned from 527 to 565, saw the church of Hagia Sophia in Constantinople rebuilt and dedicated in 537?", "Justinian I", "Constantine the Great", "Heraclius", "Theodosius II"],
++        ["Which crusade, launched in 1202, ended with the sack of Constantinople in April 1204 instead of reaching the Holy Land?", "The Fourth Crusade", "The Third Crusade", "The Second Crusade", "The Fifth Crusade"],
++      ] },
++      { t: "History of medicine", b: [
++        ["Working at the Vienna General Hospital in 1847, which Hungarian physician showed that handwashing in chlorinated lime solution sharply cut deaths from puerperal fever?", "Ignaz Semmelweis", "Joseph Lister", "John Snow", "Rudolf Virchow"],
++        ["In 1854 John Snow traced an outbreak of cholera in Soho to a water pump in which street?", "Broad Street", "Wardour Street", "Berwick Street", "Dean Street"],
++        ["In 1945 Alexander Fleming shared the Nobel Prize in Physiology or Medicine with Ernst Chain and which Australian pathologist who led the Oxford team that turned penicillin into a usable drug?", "Howard Florey", "Frank Macfarlane Burnet", "Henry Dale", "Edward Mellanby"],
++      ] },
++    ],
++  },
++  {
++    d: "2026-12-12", n: "Tinsel and Trivia", lv: 2, lab: "Just for fun", of: 6, sub: "Name the Christmas film",
++    s: [
++      ["A boy accidentally left behind when his family flies to Paris for Christmas defends the family’s Chicago house against two bumbling burglars, Harry and Marv, in this 1990 comedy. Name the film.", "Home Alone", "The Santa Clause", "Jingle All the Way", "Deck the Halls"],
++      ["Michael Caine plays Ebenezer Scrooge, with Kermit the Frog as Bob Cratchit, in this 1992 adaptation of a Dickens novella. Name the film.", "The Muppet Christmas Carol", "Scrooged", "The Nightmare Before Christmas", "Mickey’s Christmas Carol"],
++      ["A human raised by elves at the North Pole travels to New York to find his birth father in this 2003 comedy starring Will Ferrell. Name the film.", "Elf", "Arthur Christmas", "The Polar Express", "Fred Claus"],
++    ],
++    r: [
++      { t: "Christmas traditions", b: [
++        ["Which plant, hung in doorways, is traditionally associated with kissing at Christmas?", "Mistletoe", "Holly", "Ivy", "Poinsettia"],
++        ["The first royal Christmas message was broadcast on the radio from Sandringham in 1932. Which monarch delivered it?", "George V", "Edward VIII", "George VI", "Edward VII"],
++        ["Which German-born consort of Queen Victoria did much to popularise the Christmas tree in Britain in the 1840s?", "Prince Albert", "Prince Leopold", "The Prince Regent", "The Duke of Wellington"],
++      ] },
++      { t: "Strange but true", b: [
++        ["Which Australian marsupial produces cube-shaped droppings?", "The wombat", "The koala", "The wallaby", "The quokka"],
++        ["Botanically speaking, which of these fruits counts as a berry?", "The banana", "The strawberry", "The raspberry", "The blackberry"],
++        ["How many hearts does an octopus have?", "Three", "One", "Two", "Eight"],
++      ] },
++      { t: "Children’s television", b: [
++        ["Which Aardman pair, an inventor who loves Wensleydale cheese and his silent dog, star in ‘The Wrong Trousers’?", "Wallace and Gromit", "Morph and Chas", "Shaun and Bitzer", "Postman Pat and Jess"],
++        ["In the cartoon ‘Peppa Pig’, what is the name of Peppa’s little brother, who loves his toy dinosaur?", "George", "Danny", "Freddy", "Richard"],
++        ["Which of these is one of the four Teletubbies?", "Dipsy", "Zippy", "Bungle", "Pingu"],
++      ] },
++    ],
++  },
++  {
++    d: "2026-12-13", n: "Myths and Mix-ups", lv: 4, lab: "Myth-busting", of: 6, sub: "Spot the historical myth",
++    s: [
++      ["The popular image of Vikings in horned helmets, which has no support from archaeology, was popularised in the nineteenth century by costume designs for the first staging of the operas of which composer?", "Richard Wagner", "Giuseppe Verdi", "Giacomo Puccini", "Wolfgang Amadeus Mozart"],
++      ["Marie Antoinette is famously said to have remarked ‘Let them eat cake’, but there is no evidence she did. Which philosopher, writing when she was a child, tells a similar story about ‘a great princess’ in his ‘Confessions’?", "Jean-Jacques Rousseau", "Voltaire", "Montesquieu", "Denis Diderot"],
++      ["Napoleon is often said to have been unusually short. How tall was he, roughly, in modern units?", "About 5 ft 6 in to 5 ft 7 in, average or slightly above for his time", "About 5 ft 2 in", "About 4 ft 10 in", "About 5 ft 11 in"],
++    ],
++    r: [
++      { t: "Science myths", b: [
++        ["Deoxygenated blood in a human vein is what colour?", "Dark red", "Blue", "Purple", "Pale pink"],
++        ["What causes the seasons on Earth?", "The tilt of the Earth’s axis", "The changing distance between the Earth and the Sun", "Changes in the Sun’s output", "The pull of the Moon"],
++        ["Lightning is said never to strike the same place twice. Roughly how many times a year is New York’s Empire State Building struck?", "About 20 to 25 times", "Never", "Once or twice", "About once every ten years"],
++      ] },
++      { t: "Animal myths", b: [
++        ["In bullfighting, what really provokes a bull to charge at the matador’s cape?", "The movement of the cape", "Its red colour", "The smell of the cloth", "The noise of the crowd"],
++        ["Bats are often said to be blind. What is the truth?", "All bat species can see", "Only fruit bats are blind", "They are blind but navigate by smell", "They are blind only in daylight"],
++        ["Camels are often said to store water in their humps. What do the humps mainly store?", "Fat", "Water", "Air", "Milk"],
++      ] },
++      { t: "Geography myths", b: [
++        ["The Great Wall of China is often said to be visible to the naked eye from space. In 2003, which Chinese astronaut, aboard Shenzhou 5, reported that he had not seen it?", "Yang Liwei", "Zhai Zhigang", "Jing Haipeng", "Liu Yang"],
++        ["Mount Everest is the highest mountain above sea level. Which mountain is the tallest when measured from its base on the ocean floor?", "Mauna Kea", "Mauna Loa", "Denali", "Kilimanjaro"],
++        ["Russia spans eleven time zones. Which country has the most when its overseas territories are counted?", "France", "Russia", "The United States", "The United Kingdom"],
++      ] },
++    ],
++  },
++  {
++    d: "2026-12-14", n: "Planets and Pop", lv: 1, lab: "Easiest", of: 6, sub: "Name the planet",
++    s: [
++      ["Named after the Roman god of war, which planet is known as the Red Planet?", "Mars", "Venus", "Jupiter", "Mercury"],
++      ["Which planet, the largest in the Solar System, has a huge storm called the Great Red Spot?", "Jupiter", "Saturn", "Neptune", "Uranus"],
++      ["Almost the same size as the Earth but wrapped in thick clouds of carbon dioxide, which planet is the hottest in the Solar System?", "Venus", "Mercury", "Mars", "Jupiter"],
++    ],
++    r: [
++      { t: "Food and drink", b: [
++        ["Which Italian city is the home of the pizza Margherita, said to have been created there in 1889 in honour of a queen?", "Naples", "Rome", "Milan", "Florence"],
++        ["Which fruit is the main ingredient of guacamole?", "Avocado", "Mango", "Lime", "Tomato"],
++        ["Harvested by hand from a type of crocus, which spice is the most expensive in the world by weight?", "Saffron", "Cardamom", "Turmeric", "Paprika"],
++      ] },
++      { t: "Victorian Britain", b: [
++        ["Which novelist wrote ‘Oliver Twist’, ‘Great Expectations’ and ‘A Christmas Carol’?", "Charles Dickens", "William Thackeray", "Thomas Hardy", "Anthony Trollope"],
++        ["Which engineer designed the SS Great Britain and the Clifton Suspension Bridge?", "Isambard Kingdom Brunel", "George Stephenson", "Thomas Telford", "Joseph Paxton"],
++        ["The Great Exhibition of 1851 was held in a glass building known as the Crystal Palace. In which London park was it first built?", "Hyde Park", "Regent’s Park", "Green Park", "St James’s Park"],
++      ] },
++      { t: "Pop music", b: [
++        ["Which Liverpool band released ‘Hey Jude’ in 1968?", "The Beatles", "The Rolling Stones", "The Kinks", "The Who"],
++        ["Which British singer released the albums ‘19’, ‘21’ and ‘25’, and the hit ‘Rolling in the Deep’?", "Adele", "Amy Winehouse", "Duffy", "Dua Lipa"],
++        ["Which Swedish group won the 1974 Eurovision Song Contest with ‘Waterloo’?", "ABBA", "Roxette", "Europe", "Ace of Base"],
++      ] },
++    ],
++  },
++  {
++    d: "2026-12-15", n: "Monarchs and Mountains", lv: 2, lab: "Easy to moderate", of: 6, sub: "Name the monarch",
++    s: [
++      ["Killed at the Battle of Hastings in October 1066 after a reign of only nine months, which king of England was the last crowned Anglo-Saxon monarch?", "Harold II", "Edward the Confessor", "Harold Hardrada", "Edmund Ironside"],
++      ["Reigning from 1760 to 1820, which Hanoverian king lost the American colonies and suffered bouts of severe illness in later life?", "George III", "George II", "George IV", "William IV"],
++      ["Who reigned for 72 years, from 1643 to 1715, and built the palace of Versailles, taking the Sun as his emblem?", "Louis XIV", "Louis XIII", "Louis XV", "Louis XVI"],
++    ],
++    r: [
++      { t: "Mountains", b: [
++        ["Which mountain in north-west Wales, reached by a rack railway from Llanberis, is the highest in Wales?", "Snowdon", "Cadair Idris", "Pen y Fan", "Tryfan"],
++        ["Which mountain range forms the border between France and Spain?", "The Pyrenees", "The Alps", "The Apennines", "The Carpathians"],
++        ["Which mountain in Tanzania is the highest in Africa?", "Kilimanjaro", "Mount Kenya", "Mount Stanley", "Table Mountain"],
++      ] },
++      { t: "Cinema", b: [
++        ["Which 1939 film, set during the American Civil War, starred Vivien Leigh as Scarlett O’Hara?", "Gone with the Wind", "Casablanca", "Citizen Kane", "Rebecca"],
++        ["Which British actor played James Bond in ‘Casino Royale’ in 2006 and ‘Skyfall’ in 2012?", "Daniel Craig", "Pierce Brosnan", "Roger Moore", "Timothy Dalton"],
++        ["Which 1994 Disney animated film tells the story of a young lion cub called Simba?", "The Lion King", "Aladdin", "Pocahontas", "Tarzan"],
++      ] },
++      { t: "Money", b: [
++        ["Which currency is used in Japan?", "The yen", "The won", "The yuan", "The baht"],
++        ["Which currency, divided into 100 rappen, is used in Switzerland?", "The Swiss franc", "The euro", "The krone", "The schilling"],
++        ["Euro notes and coins entered circulation in January 2002. Which currency did the euro replace in Germany?", "The Deutsche Mark", "The franc", "The lira", "The schilling"],
++      ] },
++    ],
++  },
++  {
++    d: "2026-12-16", n: "Elements and Empires", lv: 3, lab: "Moderate", of: 6, sub: "Name the chemical element",
++    s: [
++      ["Known in German as Wolfram and given the symbol W, which element has the highest melting point of any metal, at about 3,400 degrees Celsius?", "Tungsten", "Osmium", "Rhenium", "Titanium"],
++      ["Discovered by Marie and Pierre Curie in 1898 and named after Marie’s native country, which radioactive element has atomic number 84?", "Polonium", "Radium", "Francium", "Germanium"],
++      ["After oxygen, which element is the most abundant in the Earth’s crust by mass?", "Silicon", "Aluminium", "Iron", "Calcium"],
++    ],
++    r: [
++      { t: "The Ottoman Empire", b: [
++        ["Which sultan, nicknamed ‘the Conqueror’, captured Constantinople in May 1453?", "Mehmed II", "Suleiman I", "Selim I", "Bayezid II"],
++        ["Which Ottoman general, hero of Gallipoli, founded the Republic of Turkey in 1923 and became its first president?", "Mustafa Kemal Atatürk", "Enver Pasha", "İsmet İnönü", "Talaat Pasha"],
++        ["Which palace in Istanbul, beside the Bosphorus and the Golden Horn, was the main residence of the Ottoman sultans from the fifteenth century until the mid-nineteenth?", "Topkapı Palace", "Dolmabahçe Palace", "Yıldız Palace", "Beylerbeyi Palace"],
++      ] },
++      { t: "Crime fiction", b: [
++        ["Which author created the Belgian detective Hercule Poirot?", "Agatha Christie", "Dorothy L. Sayers", "Ngaio Marsh", "P. D. James"],
++        ["Which Scottish author created the Edinburgh detective John Rebus?", "Ian Rankin", "Val McDermid", "Ann Cleeves", "Denise Mina"],
++        ["Which author wrote ‘The Hound of the Baskervilles’, set on Dartmoor?", "Arthur Conan Doyle", "Robert Louis Stevenson", "Wilkie Collins", "John Buchan"],
++      ] },
++      { t: "Oceans", b: [
++        ["Which is the smallest of the world’s five oceans?", "The Arctic Ocean", "The Southern Ocean", "The Indian Ocean", "The Atlantic Ocean"],
++        ["Named after a British survey ship, which is the deepest known point of the Earth’s seabed, in the Mariana Trench in the western Pacific?", "Challenger Deep", "Horizon Deep", "Sirena Deep", "Emden Deep"],
++        ["Which warm ocean current, flowing from the Gulf of Mexico along the east coast of the United States, helps to keep north-west Europe mild?", "The Gulf Stream", "The Humboldt Current", "The Kuroshio Current", "The Benguela Current"],
++      ] },
++    ],
++  },
++  {
++    d: "2026-12-17", n: "Marble and Meteorology", lv: 4, lab: "Hard", of: 6, sub: "Name the sculptor",
++    s: [
++      ["Which Florentine sculptor made a bronze statue of David in the 1440s, regarded as the first free-standing nude statue of the Renaissance?", "Donatello", "Lorenzo Ghiberti", "Andrea del Verrocchio", "Luca della Robbia"],
++      ["Which Baroque sculptor carved ‘Apollo and Daphne’ and ‘The Ecstasy of Saint Teresa’, and designed the colonnade of St Peter’s Square in Rome?", "Gian Lorenzo Bernini", "Francesco Borromini", "Antonio Canova", "Alessandro Algardi"],
++      ["Which British sculptor made the ‘Angel of the North’, the steel figure beside the A1 in Gateshead that was erected in 1998?", "Antony Gormley", "Henry Moore", "Anish Kapoor", "Barbara Hepworth"],
++    ],
++    r: [
++      { t: "Chinese history", b: [
++        ["Which dynasty, ruling from 1368 to 1644, built the Forbidden City in Beijing?", "The Ming", "The Qing", "The Tang", "The Song"],
++        ["The Treaty of Nanking of 1842, which ceded Hong Kong Island to Britain, ended which conflict?", "The First Opium War", "The Second Opium War", "The Boxer Rising", "The First Sino-Japanese War"],
++        ["Which rebellion of 1850–64, led by Hong Xiuquan, who believed himself to be the younger brother of Jesus, is thought to have cost millions of lives?", "The Taiping Rebellion", "The Boxer Rebellion", "The Nian Rebellion", "The Red Turban Rebellion"],
++      ] },
++      { t: "Meteorology", b: [
++        ["Devised in 1805 by a Royal Navy officer, which scale runs from 0 to 12 and measures wind force at sea?", "The Beaufort scale", "The Fujita scale", "The Saffir–Simpson scale", "The Mercalli scale"],
++        ["Which London pharmacist and amateur meteorologist proposed in 1802 the names cirrus, cumulus and stratus for clouds?", "Luke Howard", "Robert FitzRoy", "Lewis Fry Richardson", "John Dalton"],
++        ["The apparent deflection of winds and ocean currents caused by the Earth’s rotation is named after which French engineer and mathematician, who described it in 1835?", "Gaspard-Gustave de Coriolis", "Pierre-Simon Laplace", "Joseph Fourier", "Siméon Denis Poisson"],
++      ] },
++      { t: "Musical instruments", b: [
++        ["Which Italian city, home of Stradivari and the Amati family, is famous for making violins?", "Cremona", "Brescia", "Parma", "Verona"],
++        ["Patented in Paris in 1846 by a Belgian instrument maker, which brass-bodied woodwind instrument uses a single reed?", "The saxophone", "The clarinet", "The oboe", "The bassoon"],
++        ["Appearing on Irish coins and on the label of a famous stout, which stringed instrument is the national symbol of Ireland?", "The harp", "The bodhrán", "The uilleann pipes", "The tin whistle"],
++      ] },
++    ],
++  },
++  {
++    d: "2026-12-18", n: "Theorems and Tordesillas", lv: 5, lab: "Very hard", of: 6, sub: "Name the mathematician",
++    s: [
++      ["Which Norwegian mathematician proved in 1824 that the general quintic equation cannot be solved by radicals, before dying of tuberculosis at the age of 26?", "Niels Henrik Abel", "Évariste Galois", "Sophus Lie", "Carl Gustav Jacobi"],
++      ["In an 1859 paper on the number of primes below a given magnitude, which German mathematician put forward the hypothesis about the zeros of the zeta function that remains unproved?", "Bernhard Riemann", "Peter Dirichlet", "Carl Friedrich Gauss", "Richard Dedekind"],
++      ["Which Indian mathematician, a clerk in Madras, wrote to G. H. Hardy in 1913 and was elected a Fellow of the Royal Society in 1918?", "Srinivasa Ramanujan", "Subrahmanyan Chandrasekhar", "Prasanta Chandra Mahalanobis", "Satyendra Nath Bose"],
++    ],
++    r: [
++      { t: "Ornithology", b: [
++        ["Which seabird has the greatest wingspan of any living bird, reaching about 3.5 metres?", "The wandering albatross", "The Andean condor", "The marabou stork", "The kori bustard"],
++        ["Which flightless bird, the national symbol of New Zealand, has nostrils at the tip of its long bill?", "The kiwi", "The kakapo", "The takahe", "The weka"],
++        ["Reintroduced to England in 1989 at sites in the Chilterns after being driven almost to extinction in Britain, which bird of prey has a deeply forked tail?", "The red kite", "The osprey", "The hen harrier", "The goshawk"],
++      ] },
++      { t: "Latin American history", b: [
++        ["Which Argentine general led an army across the Andes in 1817 to help liberate Chile?", "José de San Martín", "Bernardo O’Higgins", "Antonio José de Sucre", "Francisco de Miranda"],
++        ["Conquered by Hernán Cortés in 1521, which Aztec capital stood on an island in Lake Texcoco, on the site of present-day Mexico City?", "Tenochtitlan", "Teotihuacan", "Cusco", "Tikal"],
++        ["Which treaty of 1494 divided newly discovered lands outside Europe between Spain and Portugal along a line west of the Cape Verde Islands?", "The Treaty of Tordesillas", "The Treaty of Zaragoza", "The Treaty of Utrecht", "The Treaty of Madrid"],
++      ] },
++      { t: "Cryptography", b: [
++        ["Working for the Polish Cipher Bureau, which mathematician first broke the German Enigma machine, in December 1932?", "Marian Rejewski", "Alan Turing", "Gordon Welchman", "Dilly Knox"],
++        ["Called ‘le chiffre indéchiffrable’ for centuries, which cipher uses a repeating keyword to shift letters by different amounts?", "The Vigenère cipher", "The Caesar cipher", "The Playfair cipher", "The Atbash cipher"],
++        ["Described in 1977 by three MIT researchers, the RSA public-key algorithm takes its name from the initials of Rivest, Shamir and which third computer scientist?", "Leonard Adleman", "Whitfield Diffie", "Martin Hellman", "Ralph Merkle"],
++      ] },
++    ],
++  },
++  {
++    d: "2026-12-19", n: "Crackers and Capers", lv: 2, lab: "Just for fun", of: 6, sub: "Name the pantomime",
++    s: [
++      ["A kitchen maid with two unkind stepsisters loses a glass slipper while fleeing a royal ball at midnight. Name the pantomime.", "Cinderella", "Aladdin", "Snow White", "Sleeping Beauty"],
++      ["With a pantomime dame in the role of Widow Twankey, a boy finds a magic lamp containing a genie. Name the pantomime.", "Aladdin", "Cinderella", "Dick Whittington", "Jack and the Beanstalk"],
++      ["A poor boy leaves for London with his cat, hears Bow Bells ring out and is told to turn again. Name the pantomime.", "Dick Whittington", "Puss in Boots", "Mother Goose", "Peter Pan"],
++    ],
++    r: [
++      { t: "Christmas music", b: [
++        ["Written by Bob Geldof and Midge Ure for Band Aid, which 1984 charity single became the best-selling UK single up to that time?", "Do They Know It’s Christmas?", "Fairytale of New York", "Merry Xmas Everybody", "Stay Another Day"],
++        ["Which glam-rock band from Wolverhampton had the Christmas number one of 1973 with ‘Merry Xmas Everybody’?", "Slade", "Sweet", "Wizzard", "Mud"],
++        ["‘Fairytale of New York’ is a duet between Shane MacGowan of The Pogues and which singer?", "Kirsty MacColl", "Sinéad O’Connor", "Annie Lennox", "Chrissie Hynde"],
++      ] },
++      { t: "Christmas food", b: [
++        ["Brussels sprouts are named after the capital of which country?", "Belgium", "The Netherlands", "Luxembourg", "France"],
++        ["In British cooking, what are ‘pigs in blankets’?", "Sausages wrapped in bacon", "Pork pies wrapped in pastry", "Stuffing wrapped in ham", "Pigs’ trotters baked in pastry"],
++        ["Which small silver coin was traditionally hidden in a British Christmas pudding for good luck?", "A sixpence", "A shilling", "A florin", "A farthing"],
++      ] },
++      { t: "Collective nouns", b: [
++        ["What is a group of owls called?", "A parliament", "A gaggle", "A pride", "A school"],
++        ["What is a group of crows called?", "A murder", "A mob", "A bloat", "A gaggle"],
++        ["What is a group of flamingos called?", "A flamboyance", "A crash", "A pride", "A kettle"],
++      ] },
++    ],
++  },
++  {
++    d: "2026-12-20", n: "Tricks and Fibs", lv: 4, lab: "Trick questions", of: 6, sub: "Trick questions",
++    s: [
++      ["How many months of the year have 28 days?", "All twelve", "One", "Two", "Six"],
++      ["A farmer has 17 sheep and all but 9 run away. How many are left?", "Nine", "Eight", "Seventeen", "None"],
++      ["In which country did Panama hats originate?", "Ecuador", "Panama", "Colombia", "Peru"],
++    ],
++    r: [
++      { t: "Misnomers", b: [
++        ["Guinea pigs, which are neither pigs nor from Guinea, originally come from which continent?", "South America", "Africa", "Asia", "Australasia"],
++        ["Koalas are not bears. What kind of animal are they?", "Marsupials", "Rodents", "Primates", "Reptiles"],
++        ["The numerals 0 to 9, known as Arabic numerals, were developed in which part of the world before reaching Europe through the Arab world?", "India", "Arabia", "Greece", "China"],
++      ] },
++      { t: "Famous misquotes", b: [
++        ["Which phrase, widely attributed to Sherlock Holmes, does he never actually say in Conan Doyle’s original stories?", "Elementary, my dear Watson", "The game is afoot", "You see, but you do not observe", "When you have eliminated the impossible, whatever remains, however improbable, must be the truth"],
++        ["Which of these lines is not spoken in the film ‘Casablanca’?", "Play it again, Sam", "Here’s looking at you, kid", "Round up the usual suspects", "We’ll always have Paris"],
++        ["In ‘The Empire Strikes Back’, which line does Darth Vader actually say to Luke Skywalker?", "No, I am your father", "Luke, I am your father", "Luke, you are my son", "Luke, I’m your dad"],
++      ] },
++      { t: "Health myths", b: [
++        ["Which of these has not been shown to raise the risk of arthritis?", "Cracking your knuckles", "A previous joint injury", "Smoking", "Being very overweight"],
++        ["What do controlled trials show about the effect of sugar on children’s behaviour?", "It has no consistent effect on behaviour", "It makes them noticeably hyperactive", "It makes them hyperactive only if eaten before bed", "It makes boys, but not girls, hyperactive"],
++        ["How much of the human brain do we actually use?", "Virtually all of it, at one time or another", "About ten per cent", "About a quarter", "About half"],
++      ] },
++    ],
++  },
+ ];
+ 
+ import { timingSafeEqual } from "node:crypto";
+diff --git a/index.html b/index.html
+index 92c3852..792067f 100644
+--- a/index.html
++++ b/index.html
+@@ -556,7 +556,7 @@ if(q.img){var f=el("figure"),im=el("img");im.src=q.img;im.alt=q.alt||"Picture fo
+ d.appendChild(el("p","rva "+(ok?"ok":"bad"),ok?"Correct: "+q.a:(pick?"You answered "+pick+". The answer was "+q.a+".":"The answer was "+q.a+".")));S.appendChild(d)});
+ if(L[0]===0)S.appendChild(el("p","foot","The starter was missed, so there were no bonus questions in this round."))});
+ }
+-var TL=["Est. 2026 \u00b7 A daily quiz","Fingers on buzzers. No conferring.","Starter for ten, no conferring","Swot up and play on","Mind the gap between you and 75"];(function(){var e=document.getElementById("est");if(e)e.textContent=TL[keyN(new Date().toISOString().slice(0,10))%TL.length]})();
++var TL=["Est. 2026 \u00b7 A daily quiz","Fingers on buzzers. No conferring.","Starter for ten, no conferring","Swot up and play on"];(function(){var e=document.getElementById("est");if(e)e.textContent=TL[keyN(new Date().toISOString().slice(0,10))%TL.length]})();
+ var fh=document.getElementById("fl-how"),fa=document.getElementById("fl-about"),fp=document.getElementById("fl-priv");fh.onclick=function(){openModal("how")};fa.onclick=function(){openModal("about")};fp.onclick=function(){openModal("priv")};
+ window.addEventListener("hashchange",route);
+ document.addEventListener("visibilitychange",function(){if(document.hidden){pauseIfPlaying()}else if(st&&st.started&&!st.done&&st.paused&&(VIEW==="game"||VIEW==="play")){render()}});

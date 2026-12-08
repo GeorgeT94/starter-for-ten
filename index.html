@@ -556,7 +556,7 @@ if(q.img){var f=el("figure"),im=el("img");im.src=q.img;im.alt=q.alt||"Picture fo
 d.appendChild(el("p","rva "+(ok?"ok":"bad"),ok?"Correct: "+q.a:(pick?"You answered "+pick+". The answer was "+q.a+".":"The answer was "+q.a+".")));S.appendChild(d)});
 if(L[0]===0)S.appendChild(el("p","foot","The starter was missed, so there were no bonus questions in this round."))});
 }
-var TL=["Est. 2026 \u00b7 A daily quiz","Fingers on buzzers. No conferring.","Starter for ten, no conferring","Swot up and play on","Mind the gap between you and 75"];(function(){var e=document.getElementById("est");if(e)e.textContent=TL[keyN(new Date().toISOString().slice(0,10))%TL.length]})();
+var TL=["Est. 2026 \u00b7 A daily quiz","Fingers on buzzers. No conferring.","Starter for ten, no conferring","Swot up and play on"];(function(){var e=document.getElementById("est");if(e)e.textContent=TL[keyN(new Date().toISOString().slice(0,10))%TL.length]})();
 var fh=document.getElementById("fl-how"),fa=document.getElementById("fl-about"),fp=document.getElementById("fl-priv");fh.onclick=function(){openModal("how")};fa.onclick=function(){openModal("about")};fp.onclick=function(){openModal("priv")};
 window.addEventListener("hashchange",route);
 document.addEventListener("visibilitychange",function(){if(document.hidden){pauseIfPlaying()}else if(st&&st.started&&!st.done&&st.paused&&(VIEW==="game"||VIEW==="play")){render()}});

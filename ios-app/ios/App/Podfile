@@ -24,4 +24,21 @@ end
 
 post_install do |installer|
   assertDeploymentTarget(installer)
+  # Newer Xcode versions flag quoted includes in framework headers (Cordova/Capacitor pods) as errors.
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER'] = 'NO'
+      config.build_settings['GCC_TREAT_WARNINGS_AS_ERRORS'] = 'NO'
+      config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
+    end
+  end
+  # Xcode 15+ sandboxes build scripts, which blocks CocoaPods' "Embed Pods Frameworks" step.
+  installer.aggregate_targets.each do |agg|
+    proj = agg.user_project
+    proj.build_configurations.each { |c| c.build_settings['ENABLE_USER_SCRIPT_SANDBOXING'] = 'NO' }
+    proj.native_targets.each do |nt|
+      nt.build_configurations.each { |c| c.build_settings['ENABLE_USER_SCRIPT_SANDBOXING'] = 'NO' }
+    end
+    proj.save
+  end
 end
