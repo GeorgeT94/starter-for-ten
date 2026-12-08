@@ -38,7 +38,9 @@
 // A value starting with http(s):// is used as it is. Anything else is joined onto the
 // MEDIA_BASE_URL environment variable (your blob store's public address, set in the Vercel
 // project settings). If that isn't set, it's served from your own site, so a file at
-// public/media/x.mp3 is "media/x.mp3". Don't put the answer in a file name: the names are
+// public/media/x.mp3 is "media/x.mp3". To keep a file in the site even when a blob store is
+// connected, start the path with "/" (e.g. "/media/2026-12-21/art-1.jpg" for media/2026-12-21/art-1.jpg
+// in the repo); such files can be opened before their day by anyone who guesses the address. Don't put the answer in a file name: the names are
 // visible to anyone who opens the page's network tab.
 
 const DAYS = [
@@ -667,6 +669,31 @@ const DAYS = [
       ] },
     ],
   },
+  {
+    d: "2026-12-21", n: "Masterpieces and Mistletoe", lv: 1, lab: "Easiest", of: 6, sub: "Name the artist",
+    s: [
+      ["Painted in 1889 while its artist was a patient at an asylum in Saint-R\u00e9my-de-Provence, the night sky shown is the work of which Dutch painter?", "Vincent van Gogh", "Paul Gauguin", "Paul C\u00e9zanne", "Georges Seurat", {"img": "/media/2026-12-21/art-1.jpg", "alt": "A painting"}],
+      ["Thought to show Lisa Gherardini, the wife of a Florentine silk merchant, the portrait shown is probably the most famous painting in the world. Which Italian Renaissance artist painted it?", "Leonardo da Vinci", "Raphael", "Michelangelo", "Titian", {"img": "/media/2026-12-21/art-2.jpg", "alt": "A painting"}],
+      ["Painted in Delft around 1665 and now in the Mauritshuis in The Hague, the picture shown is by which Dutch artist?", "Johannes Vermeer", "Rembrandt van Rijn", "Frans Hals", "Jan Steen", {"img": "/media/2026-12-21/art-3.jpg", "alt": "A painting"}],
+    ],
+    r: [
+      { t: "Name the picture", b: [
+        ["Made in 1893 by the Norwegian artist Edvard Munch, which work is shown?", "The Scream", "The Sick Child", "Madonna", "Vampire", {"img": "/media/2026-12-21/art-4.jpg", "alt": "A painting"}],
+        ["Made around 1831 by Katsushika Hokusai for his series \u2018Thirty-six Views of Mount Fuji\u2019, which woodblock print is shown?", "The Great Wave off Kanagawa", "Fine Wind, Clear Morning", "Thunderstorm Beneath the Summit", "The Kirifuri Waterfall", {"img": "/media/2026-12-21/art-5.jpg", "alt": "A woodblock print"}],
+        ["Completed by Rembrandt in 1642 for a company of Amsterdam\u2019s civic militia, which painting is shown?", "The Night Watch", "The Anatomy Lesson of Dr Nicolaes Tulp", "The Return of the Prodigal Son", "The Syndics of the Drapers\u2019 Guild", {"img": "/media/2026-12-21/art-6.jpg", "alt": "A painting"}],
+      ] },
+      { t: "Galleries", b: [
+        ["Which museum in Paris, a former royal palace, is entered through a glass pyramid designed by I. M. Pei?", "The Louvre", "The Mus\u00e9e d\u2019Orsay", "The Centre Pompidou", "The Grand Palais"],
+        ["Opened in 2000 in the former Bankside Power Station on the south bank of the Thames, which London gallery shows modern and contemporary art?", "Tate Modern", "Tate Britain", "The Hayward Gallery", "The Saatchi Gallery"],
+        ["Home to Vel\u00e1zquez\u2019s \u2018Las Meninas\u2019, the Prado Museum is in which city?", "Madrid", "Barcelona", "Seville", "Lisbon"],
+      ] },
+      { t: "Christmas", b: [
+        ["Every year since 1947, the large Christmas tree in London\u2019s Trafalgar Square has been a gift from the people of which country?", "Norway", "Sweden", "Denmark", "Finland"],
+        ["Under which plant, which grows as a parasite on trees such as apple and oak, is it a Christmas tradition to kiss?", "Mistletoe", "Holly", "Ivy", "Poinsettia"],
+        ["In the United Kingdom, Boxing Day falls on which date?", "26 December", "24 December", "27 December", "1 January"],
+      ] },
+    ],
+  },
 ];
 
 import { timingSafeEqual } from "node:crypto";
@@ -705,6 +732,9 @@ const MEDIA_BASE = String(process.env.MEDIA_BASE_URL || "").replace(/\/+$/, "");
 const PRIVATE = !MEDIA_BASE && !!(process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN);
 const mediaUrl = (u, key) => {
   if (/^https?:\/\//i.test(u)) return u;
+  // A path starting with "/" is a file kept in the site itself (e.g. /media/2026-12-21/art-1.jpg in the repo),
+  // served as it is even when a blob store is connected.
+  if (/^\/(?!\/)/.test(u)) return u;
   const path = String(u).replace(/^\/+/, "");
   if (PRIVATE) return "/api/media?f=" + encodeURIComponent(path) + (key ? "&key=" + encodeURIComponent(key) : "");
   return (MEDIA_BASE || "") + "/" + path;
