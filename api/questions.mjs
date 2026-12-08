@@ -10,6 +10,12 @@
 // The game page does this for you: open  /?date=2026-12-07&key=<PREVIEW_KEY>
 // Without the key, future days are refused. If PREVIEW_KEY isn't set, preview is off.
 //
+// RUNWAY: GET /api/questions?runway=1 reports how many consecutive future days are scheduled after today
+//   ({ today, left, last, todayCovered, low }). `low` is true when fewer than RUNWAY_MIN (3) days remain, or when
+//   today has no quiz (players are then seeing a repeat). Today's quiz response also carries { runway: { left, low } }.
+//   A daily Vercel cron (vercel.json) calls /api/runway-alert, which sends a warning to ALERT_WEBHOOK_URL (Slack or
+//   Discord incoming webhook) and/or ALERT_NTFY_TOPIC (a free ntfy.sh topic, for phone notifications) while `low`.
+//
 // Self-contained: no other project files needed. ESM (.mjs), so it works whatever
 // your package.json "type" is.
 //
@@ -679,6 +685,20 @@ const quizNo = (s) => dayNum(s) - dayNum(FIRST) + 1;
 const validDate = (s) =>
   /^\d{4}-\d{2}-\d{2}$/.test(s) &&
   new Date(s + "T00:00:00Z").toISOString().slice(0, 10) === s;
+// How many scheduled days are left? Counts consecutive dates with a quiz, starting tomorrow. Past RUNWAY_MIN the
+// schedule is "low": time to add more days. A missing quiz for today means players are already seeing a repeat.
+const RUNWAY_MIN = 3;
+export function runwayInfo(today = ukToday()) {
+  const have = new Set(DAYS.map((x) => x.d));
+  let left = 0;
+  for (let n = dayNum(today) + 1; left < 400; n++) {
+    if (!have.has(new Date(n * MS_DAY).toISOString().slice(0, 10))) break;
+    left++;
+  }
+  const last = DAYS.reduce((m, x) => (x.d > m ? x.d : m), "");
+  const todayCovered = have.has(today);
+  return { left, last, todayCovered, low: left < RUNWAY_MIN || !todayCovered };
+}
 const MEDIA_BASE = String(process.env.MEDIA_BASE_URL || "").replace(/\/+$/, "");
 // PRIVATE blob store: connect the store to the project (adds BLOB_STORE_ID) and leave MEDIA_BASE_URL unset. Files are then
 // served through /api/media, which only releases a day's files once that day has arrived.
@@ -751,6 +771,8 @@ export default async function handler(req, res) {
   if (wantsArchive && authOn() && !isPreview && !(await signedIn(req)))
     return res.status(401).json({ error: "Sign in to play the archive.", code: "login" });
 
+  if (query.runway) return res.status(200).json({ today, ...runwayInfo(today) });
+
   if (query.list) {
     const days = DAYS.filter((x) => x.d < today)
       .sort((a, b) => (a.d < b.d ? 1 : -1))
@@ -766,7 +788,12 @@ export default async function handler(req, res) {
     return res.status(403).json({ error: "That quiz isn\u2019t available yet." });
   if (date < FIRST)
     return res.status(404).json({ error: "There\u2019s no quiz for that date." });
-  return res.status(200).json({ today, ...quizFor(date, preview ? query.key : "") });
+  const out = { today, ...quizFor(date, preview ? query.key : "") };
+  if (date === today) {
+    const r = runwayInfo(today);
+    out.runway = { left: r.left, low: r.low };
+  }
+  return res.status(200).json(out);
 }
 
 // SPARE starter set ("Name the film director", level 2), moved out of 2 Dec to make room for the opera round.

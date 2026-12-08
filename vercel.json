@@ -1,0 +1,5 @@
+{
+  "crons": [
+    { "path": "/api/runway-alert", "schedule": "0 8 * * *" }
+  ]
+}
