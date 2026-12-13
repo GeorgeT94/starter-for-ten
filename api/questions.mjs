@@ -694,6 +694,156 @@ const DAYS = [
       ] },
     ],
   },
+  {
+    d: "2026-12-22", n: "Inventions and Invasions", lv: 2, lab: "Easy to moderate", of: 6, sub: "Name the inventor",
+    s: [
+      ["Born in Edinburgh in 1847, which inventor was granted a United States patent for the telephone in 1876?", "Alexander Graham Bell", "Thomas Edison", "Guglielmo Marconi", "Samuel Morse"],
+      ["Which Scottish engineer gave a pioneering public demonstration of television to members of the Royal Institution in London in January 1926?", "John Logie Baird", "Philo Farnsworth", "Guglielmo Marconi", "Vladimir Zworykin"],
+      ["Which Yorkshireman patented the reflective road stud known as the ‘cat’s eye’ in 1934?", "Percy Shaw", "John Boyd Dunlop", "Frank Whittle", "Trevor Baylis"],
+    ],
+    r: [
+      { t: "Roman Britain", b: [
+        ["Which Roman emperor ordered the building of a great wall across northern England, begun in about AD 122?", "Hadrian", "Claudius", "Nero", "Antoninus Pius"],
+        ["Which queen of the Iceni led a revolt against Roman rule in about AD 60 or 61?", "Boudica", "Cartimandua", "Cleopatra", "Zenobia"],
+        ["The Roman town of Aquae Sulis, known for its hot springs, is now which English city?", "Bath", "York", "Chester", "Lincoln"],
+      ] },
+      { t: "Bridges and tunnels", b: [
+        ["Which crossing of the River Thames, opened in 1894, has a roadway that lifts to let ships pass through?", "Tower Bridge", "London Bridge", "Westminster Bridge", "Blackfriars Bridge"],
+        ["The Golden Gate Bridge, opened in 1937, is a famous landmark of which American city?", "San Francisco", "Los Angeles", "Seattle", "Boston"],
+        ["Opened in 1994, the Channel Tunnel runs from Folkestone to Coquelles, near which French port?", "Calais", "Dieppe", "Cherbourg", "Le Havre"],
+      ] },
+      { t: "Board games", b: [
+        ["How many squares are there on a standard chessboard?", "64", "49", "81", "100"],
+        ["On the standard British Monopoly board, which is the most expensive property to buy?", "Mayfair", "Park Lane", "Bond Street", "Piccadilly"],
+        ["In English-language Scrabble, how many points is the letter Q worth?", "10", "5", "8", "12"],
+      ] },
+    ],
+  },
+  {
+    d: "2026-12-23", n: "Pirouettes and Eruptions", lv: 3, lab: "Moderate", of: 6, sub: "Name the ballet",
+    s: [
+      ["Featuring the Sugar Plum Fairy, which ballet with music by Tchaikovsky was first performed in St Petersburg in December 1892?", "The Nutcracker", "Swan Lake", "The Sleeping Beauty", "Coppélia"],
+      ["Which ballet, with music by Stravinsky and choreography by Nijinsky, caused uproar at its Paris premiere in May 1913?", "The Rite of Spring", "The Firebird", "Petrushka", "Pulcinella"],
+      ["First performed in Paris in 1841 with music by Adolphe Adam, which ballet tells of a peasant girl who dies of a broken heart and joins the spirits known as the Wilis?", "Giselle", "La Sylphide", "Coppélia", "Sylvia"],
+    ],
+    r: [
+      { t: "Volcanoes", b: [
+        ["Which Roman writer described the eruption of Vesuvius in AD 79 in two letters to the historian Tacitus?", "Pliny the Younger", "Pliny the Elder", "Suetonius", "Livy"],
+        ["The eruption in 1815 of which Indonesian volcano led to the ‘year without a summer’ in 1816?", "Tambora", "Krakatoa", "Merapi", "Agung"],
+        ["Which Icelandic volcano produced the ash cloud that severely disrupted European air travel in April 2010?", "Eyjafjallajökull", "Hekla", "Katla", "Grímsvötn"],
+      ] },
+      { t: "The French Revolution", b: [
+        ["Which fortress and prison in Paris was stormed on 14 July 1789?", "The Bastille", "The Conciergerie", "The Temple", "The Château de Vincennes"],
+        ["Which radical journalist was stabbed to death in his bath by Charlotte Corday in July 1793?", "Jean-Paul Marat", "Georges Danton", "Camille Desmoulins", "Jacques Hébert"],
+        ["The ‘Thermidorian Reaction’ of July 1794 takes its name from a month of the revolutionary calendar. Whose fall from power did it bring about?", "Maximilien Robespierre", "Georges Danton", "Louis XVI", "Napoleon Bonaparte"],
+      ] },
+      { t: "Early photography", b: [
+        ["Which French artist and showman gave his name to an early photographic process made public in 1839?", "Louis Daguerre", "Nicéphore Niépce", "Nadar", "Eugène Atget"],
+        ["At which house in Wiltshire did William Henry Fox Talbot make the earliest surviving photographic negative, in 1835?", "Lacock Abbey", "Longleat", "Wilton House", "Stourhead"],
+        ["Which company, founded by George Eastman, was promoted with the slogan ‘You press the button, we do the rest’?", "Kodak", "Polaroid", "Ilford", "Agfa"],
+      ] },
+    ],
+  },
+  {
+    d: "2026-12-24", n: "Saints and Silk Roads", lv: 4, lab: "Hard", of: 6, sub: "Name the saint",
+    s: [
+      ["Which monk of Melrose became bishop of Lindisfarne, died on Inner Farne in 687 and now lies in Durham Cathedral?", "St Cuthbert", "St Aidan", "St Wilfrid", "St Chad"],
+      ["Which Irish-born abbot founded a monastery on Iona in about 563?", "St Columba", "St Columbanus", "St Ninian", "St Aidan"],
+      ["Which fourth-century bishop of Myra, whose relics were carried off to Bari in 1087, lies behind the figure of Santa Claus?", "St Nicholas", "St Basil", "St Martin", "St Stephen"],
+    ],
+    r: [
+      { t: "Comets", b: [
+        ["Which Italian painter showed the Star of Bethlehem as a comet in his ‘Adoration of the Magi’ in the Scrovegni Chapel in Padua?", "Giotto", "Cimabue", "Duccio", "Fra Angelico"],
+        ["Which English astronomer predicted that the comet seen in 1682 would return in about 1758?", "Edmond Halley", "John Flamsteed", "James Bradley", "Isaac Newton"],
+        ["Which European Space Agency mission delivered the lander Philae to the surface of comet 67P in November 2014?", "Rosetta", "Stardust", "Deep Impact", "Hayabusa"],
+      ] },
+      { t: "Winter in children’s books", b: [
+        ["In which of C. S. Lewis’s Narnia books is the land under a spell that makes it ‘always winter and never Christmas’?", "The Lion, the Witch and the Wardrobe", "Prince Caspian", "The Magician’s Nephew", "The Silver Chair"],
+        ["Which Poet Laureate wrote ‘The Box of Delights’, a Christmas adventure published in 1935?", "John Masefield", "Robert Bridges", "Cecil Day-Lewis", "John Betjeman"],
+        ["Which Finnish author and artist wrote ‘Moominland Midwinter’?", "Tove Jansson", "Astrid Lindgren", "Selma Lagerlöf", "Elsa Beskow"],
+      ] },
+      { t: "The Silk Road", b: [
+        ["Which German geographer is credited with popularising the term ‘Silk Road’ in 1877?", "Ferdinand von Richthofen", "Alexander von Humboldt", "Carl Ritter", "Albert von Le Coq"],
+        ["Which city in present-day Uzbekistan, site of the Registan square, did Timur make his capital?", "Samarkand", "Bukhara", "Khiva", "Tashkent"],
+        ["The ‘Diamond Sutra’ of 868, the earliest surviving dated printed book, was found in a sealed cave near which Chinese oasis town?", "Dunhuang", "Kashgar", "Turfan", "Khotan"],
+      ] },
+    ],
+  },
+  {
+    d: "2026-12-25", n: "Carols and Calendars", lv: 5, lab: "Very hard", of: 6, sub: "Name the carol",
+    s: [
+      ["Which carol began as a poem by Christina Rossetti, published in ‘Scribner’s Monthly’ in 1872, and was later set by both Gustav Holst and Harold Darke?", "In the Bleak Midwinter", "See Amid the Winter’s Snow", "A Great and Mighty Wonder", "It Came Upon the Midnight Clear"],
+      ["In Britain, which carol with words by the American clergyman Phillips Brooks is usually sung to ‘Forest Green’, a tune adapted by Ralph Vaughan Williams?", "O Little Town of Bethlehem", "It Came Upon the Midnight Clear", "Once in Royal David’s City", "While Shepherds Watched Their Flocks"],
+      ["The familiar tune of which carol was adapted by William H. Cummings from Mendelssohn’s ‘Festgesang’ of 1840, written to honour Gutenberg?", "Hark! The Herald Angels Sing", "Good Christian Men, Rejoice", "O Come, All Ye Faithful", "Joy to the World"],
+    ],
+    r: [
+      { t: "Christmas Day in history", b: [
+        ["Who was crowned the first king of Jerusalem in the Church of the Nativity at Bethlehem on Christmas Day 1100?", "Baldwin I", "Godfrey of Bouillon", "Baldwin II", "Fulk of Anjou"],
+        ["Which Norman ruler was crowned the first king of Sicily in Palermo on Christmas Day 1130?", "Roger II", "Roger I", "William I", "Robert Guiscard"],
+        ["On Christmas Day 1950, four Scottish students removed which object from Westminster Abbey?", "The Stone of Scone", "The Coronation Chair", "The sword of Edward III", "The Liber Regalis"],
+      ] },
+      { t: "Calendars", b: [
+        ["Which pope introduced the reformed calendar in 1582?", "Gregory XIII", "Sixtus V", "Pius V", "Clement VIII"],
+        ["When Britain adopted the new calendar in 1752, Wednesday 2 September was followed by Thursday of which date?", "14 September", "12 September", "13 September", "15 September"],
+        ["What is the name of the first month of the Islamic calendar?", "Muharram", "Safar", "Ramadan", "Shawwal"],
+      ] },
+      { t: "Dickens’s Christmas books", b: [
+        ["In which Christmas book of 1844 does Dickens tell of Toby ‘Trotty’ Veck, an elderly ticket-porter?", "The Chimes", "The Cricket on the Hearth", "The Battle of Life", "The Haunted Man"],
+        ["In ‘A Christmas Carol’, what is the name of the young Scrooge’s jovial employer, who gives a Christmas Eve ball?", "Fezziwig", "Topper", "Wardle", "Cheeryble"],
+        ["Who illustrated the first edition of ‘A Christmas Carol’ in 1843?", "John Leech", "George Cruikshank", "Hablot K. Browne", "John Tenniel"],
+      ] },
+    ],
+  },
+  {
+    d: "2026-12-26", n: "Chroniclers and Crystals", lv: 6, lab: "Hardest", of: 6, sub: "Name the historian",
+    s: [
+      ["Which Byzantine historian, who accompanied Belisarius on campaign, wrote a scurrilous ‘Secret History’ attacking Justinian and Theodora?", "Procopius", "Agathias", "Michael Psellos", "John Malalas"],
+      ["Which sixth-century Gallo-Roman bishop wrote the ‘Ten Books of Histories’, the chief narrative source for the early Merovingians?", "Gregory of Tours", "Fredegar", "Venantius Fortunatus", "Sidonius Apollinaris"],
+      ["Which Dutch historian published ‘The Autumn of the Middle Ages’ in 1919?", "Johan Huizinga", "Jacob Burckhardt", "Henri Pirenne", "Pieter Geyl"],
+    ],
+    r: [
+      { t: "Crystallography", b: [
+        ["How many distinct Bravais lattices are there in three dimensions?", "14", "7", "32", "230"],
+        ["Which Irish-born crystallographer showed in 1929, using hexamethylbenzene, that the benzene ring is flat?", "Kathleen Lonsdale", "Dorothy Hodgkin", "J. D. Bernal", "Rosalind Franklin"],
+        ["Which German physicist was awarded the 1914 Nobel Prize in Physics for discovering the diffraction of X-rays by crystals?", "Max von Laue", "Wilhelm Röntgen", "Arnold Sommerfeld", "Paul Ewald"],
+      ] },
+      { t: "Baroque music", b: [
+        ["Which Venetian singer and composer, a pupil of Francesco Cavalli, published eight volumes of vocal music between 1644 and 1664?", "Barbara Strozzi", "Francesca Caccini", "Isabella Leonarda", "Antonia Padoani Bembo"],
+        ["Which Florentine-born composer became the dominant musical figure at the court of Louis XIV and collaborated with Molière?", "Jean-Baptiste Lully", "Francesco Cavalli", "Luigi Rossi", "Marc-Antoine Charpentier"],
+        ["In 1705 the young J. S. Bach travelled from Arnstadt, reputedly on foot, to hear which organist at the Marienkirche in Lübeck?", "Dieterich Buxtehude", "Johann Pachelbel", "Georg Böhm", "Johann Adam Reincken"],
+      ] },
+      { t: "Heraldry", b: [
+        ["In heraldry, what is the name of the tincture red?", "Gules", "Azure", "Vert", "Sable"],
+        ["The three lions of the royal arms of England, walking with one forepaw raised and their faces turned to the viewer, are blazoned as what?", "Passant guardant", "Rampant guardant", "Statant guardant", "Passant regardant"],
+        ["Which body, granted a charter by Richard III in 1484, has authority over heraldry in England?", "The College of Arms", "The Court of the Lord Lyon", "The Society of Antiquaries", "The Court of Chivalry"],
+      ] },
+    ],
+  },
+  {
+    d: "2026-12-27", n: "Islands and Olympians", lv: 4, lab: "Large puzzle", of: 6, sub: "Name the island",
+    s: [
+      ["To which remote South Atlantic island was Napoleon exiled in 1815, remaining there until his death?", "St Helena", "Elba", "Ascension Island", "Tristan da Cunha"],
+      ["On which uninhabited island of the Inner Hebrides would you find Fingal’s Cave?", "Staffa", "Iona", "Ulva", "Eigg"],
+      ["Annexed by Chile in 1888, which remote Pacific island is famous for the giant stone figures called moai?", "Easter Island", "Pitcairn Island", "Robinson Crusoe Island", "Tahiti"],
+    ],
+    r: [
+      { t: "The Olympic Games", b: [
+        ["Which city hosted the first modern Olympic Games in 1896?", "Athens", "Paris", "London", "Rome"],
+        ["Which British rower won gold medals at five consecutive Olympic Games from 1984 to 2000?", "Steve Redgrave", "Matthew Pinsent", "James Cracknell", "Andy Holmes"],
+        ["Which American athlete won four gold medals at the 1936 Berlin Olympics?", "Jesse Owens", "Ralph Metcalfe", "Jim Thorpe", "Carl Lewis"],
+      ] },
+      { t: "Imaginary islands", b: [
+        ["In ‘Gulliver’s Travels’, what is the name of the flying island?", "Laputa", "Lilliput", "Brobdingnag", "Balnibarbi"],
+        ["Which work by Thomas More, published in 1516, describes an imaginary island with an ideal society?", "Utopia", "New Atlantis", "Erewhon", "The City of the Sun"],
+        ["Who wrote ‘The Island of Doctor Moreau’, published in 1896?", "H. G. Wells", "Jules Verne", "Arthur Conan Doyle", "R. M. Ballantyne"],
+      ] },
+      { t: "Shipwrecks", b: [
+        ["Which of Henry VIII’s warships sank off Portsmouth in 1545 and was raised from the Solent in 1982?", "The Mary Rose", "The Great Harry", "The Peter Pomegranate", "The Golden Hind"],
+        ["Which Swedish warship sank in Stockholm harbour on her maiden voyage in 1628 and was salvaged in 1961?", "The Vasa", "The Kronan", "The Mars", "The Sofia Magdalena"],
+        ["The wreck of which of Shackleton’s ships was found in the Weddell Sea in March 2022?", "Endurance", "Nimrod", "Quest", "Discovery"],
+      ] },
+    ],
+  },
 ];
 
 import { timingSafeEqual } from "node:crypto";
