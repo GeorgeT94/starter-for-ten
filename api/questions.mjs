@@ -42,6 +42,14 @@
 // connected, start the path with "/" (e.g. "/media/2026-12-21/art-1.jpg" for media/2026-12-21/art-1.jpg
 // in the repo); such files can be opened before their day by anyone who guesses the address. Don't put the answer in a file name: the names are
 // visible to anyone who opens the page's network tab.
+//
+// WIKIMEDIA COMMONS: a value "commons:<file name>" (e.g. { img: "commons:Vermeer - Girl with a Pearl Earring.jpg" } or
+// { audio: "commons:Gustav Holst - the planets, op. 32 - i. mars, the bringer of war.ogg" }) uses that file from
+// commons.wikimedia.org without copying it into the site. Players only ever see an opaque address such as
+// /api/media?c=2026-12-28.4i, so the file name (which often gives the answer away) stays hidden, and it is released only
+// on its day, like everything else. Pictures are scaled to 1024 pixels wide; audio is served as MP3 (Commons' own
+// transcode when the original is Ogg, WAV or FLAC), cut to roughly its first minute, since players hear 15 seconds.
+// Use only files marked public domain or CC0 on their Commons page, so no credit line is needed.
 
 const DAYS = [
   {
@@ -880,7 +888,9 @@ const MEDIA_BASE = String(process.env.MEDIA_BASE_URL || "").replace(/\/+$/, "");
 // PRIVATE blob store: connect the store to the project (adds BLOB_STORE_ID) and leave MEDIA_BASE_URL unset. Files are then
 // served through /api/media, which only releases a day's files once that day has arrived.
 const PRIVATE = !MEDIA_BASE && !!(process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN);
-const mediaUrl = (u, key) => {
+const COMMONS = /^commons:/i;
+const mediaUrl = (u, key, at) => {
+  if (COMMONS.test(u)) return "/api/media?c=" + at + (key ? "&key=" + encodeURIComponent(key) : "");
   if (/^https?:\/\//i.test(u)) return u;
   // A path starting with "/" is a file kept in the site itself (e.g. /media/2026-12-21/art-1.jpg in the repo),
   // served as it is even when a blob store is connected.
@@ -889,18 +899,31 @@ const mediaUrl = (u, key) => {
   if (PRIVATE) return "/api/media?f=" + encodeURIComponent(path) + (key ? "&key=" + encodeURIComponent(key) : "");
   return (MEDIA_BASE || "") + "/" + path;
 };
-function norm([q, a, w1, w2, w3, m], key) {
+function norm([q, a, w1, w2, w3, m], key, date, slot) {
   const o = { q, a, w: [w1, w2, w3] };
-  if (m && m.audio) o.audio = mediaUrl(m.audio, key);
-  if (m && m.img) o.img = mediaUrl(m.img, key);
+  if (m && m.audio) o.audio = mediaUrl(m.audio, key, date + "." + slot + "a");
+  if (m && m.img) o.img = mediaUrl(m.img, key, date + "." + slot + "i");
   if (m && m.alt) o.alt = m.alt;
   if (m && m.cap) o.cap = m.cap;
   return o;
 }
 
+function dayFor(date) {
+  const D = DAYS.find((x) => x.d === date);
+  return D || DAYS[(dayNum(date) - dayNum(FIRST)) % DAYS.length]; // schedule ran out: start again
+}
+// Questions in play order: the 3 starters, then each round's 3 bonuses. A question's place here is its media "slot".
+const inOrder = (D) => [...D.s, ...D.r.flatMap((r) => r.b)];
+// For /api/media: the Commons file name behind ?c=<date>.<slot><i|a>, or null.
+export function commonsFile(date, slot, kind) {
+  if (!validDate(date) || date < FIRST) return null;
+  const q = inOrder(dayFor(date))[slot];
+  const v = q && q[5] && q[5][kind === "a" ? "audio" : "img"];
+  return typeof v === "string" && COMMONS.test(v) ? v.replace(COMMONS, "").trim() : null;
+}
+
 function quizFor(date, key) {
-  let D = DAYS.find((x) => x.d === date);
-  if (!D) D = DAYS[(dayNum(date) - dayNum(FIRST)) % DAYS.length]; // schedule ran out: start again
+  const D = dayFor(date);
   return {
     d: date,
     no: quizNo(date),
@@ -909,8 +932,8 @@ function quizFor(date, key) {
     lab: D.lab || "",
     of: D.of || 4,
     sub: D.sub,
-    s: D.s.map((x) => norm(x, key)),
-    r: D.r.map((r) => ({ t: r.t, b: r.b.map((x) => norm(x, key)) })),
+    s: D.s.map((x, i) => norm(x, key, date, i)),
+    r: D.r.map((r, j) => ({ t: r.t, b: r.b.map((x, i) => norm(x, key, date, 3 + j * 3 + i)) })),
   };
 }
 
