@@ -53,7 +53,7 @@ const LAUNCH = "2026-11-26"; // the first quiz; nothing earlier can exist, which
 function clean(s) {
   if (!s || typeof s !== "object") return null;
   const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
-  if (!int(s.r, 0, 2) || !int(s.step, 0, 3) || !int(s.score, 0, 75) || s.score % 5 !== 0) return null;
+  if (!int(s.r, 0, 2) || !int(s.step, 0, 3) || !int(s.score, 0, 75)) return null;
   if (!Array.isArray(s.log) || s.log.length !== 3) return null;
   const log = [];
   for (const row of s.log) {

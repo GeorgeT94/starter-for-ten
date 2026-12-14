@@ -240,6 +240,10 @@ api("GET",null,"?me=1").then(function(j){AU.prof=j.profile||null}).catch(functio
 if(chg&&!AU.prof&&VIEW==="game"&&!(st&&st.started)){location.hash="account";return}
 if(chg||JSON.stringify(AU.prof)!==old){if(VIEW==="acct"||VIEW==="lb"||(st&&!st.started&&VIEW==="game"))render()}})}
 function claim(u,c){return api("POST",{action:"profile",username:u,university:c}).then(function(j){AU.prof=j.profile;try{localStorage.setItem("uc:profile",JSON.stringify(j.profile))}catch(e){}nav();return j.profile})}
+var HALF_FROM="2026-12-21"; // quizzes from this date: a missed starter still gives the bonuses, at 2 points each
+function halfOn(){return KEY>=HALF_FROM}
+function hasBonus(L){return L[0]===1||(L[0]===0&&halfOn())}
+var HALF_NOW=new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"})>=HALF_FROM;
 var QC={},LIVE="",KEY="",now,dayN,DAY,today,st,VIEW="game",RT=0;
 var DCK="uc:day:";
 function ukNow(){return new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"})}
@@ -284,9 +288,9 @@ function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null
 function cur(){var s=today[st.r];return st.step===0?s.s:s.b[st.step-1]}
 function board(){var t=document.getElementById("board");t.innerHTML="";
 var h=el("thead");var hr=el("tr");["Round","Starter","Bonus 1","Bonus 2","Bonus 3"].forEach(function(x){hr.appendChild(el("th","",x))});h.appendChild(hr);t.appendChild(h);
-var b=el("tbody");today.forEach(function(set,i){var L=st.log[i],tr=el("tr");tr.appendChild(el("td","",(i+1)+(L[0]===1||(st.r===i&&st.step>0)?". "+set.t:".")));
+var b=el("tbody");today.forEach(function(set,i){var L=st.log[i],tr=el("tr");tr.appendChild(el("td","",(i+1)+(hasBonus(L)||(st.r===i&&st.step>0)?". "+set.t:".")));
 for(var k=0;k<4;k++){var td=el("td"),bx=el("span","box"+(L[k]===1?" ok":L[k]===0?" bad":"")+(st.r===i&&st.step===k&&!st.done?" cur":""));
-bx.textContent=L[k]===1?"✓":L[k]===0?"✗":"";if(k>0&&L[0]===0)bx.style.opacity=".35";td.appendChild(bx);tr.appendChild(td)}b.appendChild(tr)});t.appendChild(b)}
+bx.textContent=L[k]===1?"✓":L[k]===0?"✗":"";if(k>0&&L[0]===0&&!halfOn())bx.style.opacity=".35";td.appendChild(bx);tr.appendChild(td)}b.appendChild(tr)});t.appendChild(b)}
 function pvBar(){var b=document.getElementById("pvbar"),on=pv()&&(VIEW==="game"||VIEW==="play");b.hidden=!on;if(on)b.textContent="Preview mode: "+now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+". Nothing is saved and no score is sent to the leaderboard."}
 var LQ="";
 function render(){var S=document.getElementById("stage"),bd=document.getElementById("board");S.innerHTML="";document.body.classList.toggle("playing",!!((VIEW==="game"||VIEW==="play")&&st&&st.started&&!st.done&&!st.paused));pvBar();S.setAttribute("data-fade","1");S.setAttribute("data-r",(VIEW==="game"||VIEW==="play")&&st&&st.started&&!st.done?st.r:0);
@@ -301,7 +305,7 @@ if(st.done){return REV?reviewView(S):finish(S)}
 var set=today[st.r],q=cur();
 var ps=el("div","pstrip"),pg=el("div","pips");pg.setAttribute("aria-hidden","true");for(var pr=0;pr<3;pr++){var gp=el("span","pgrp"+(pr===st.r?" on":""));for(var pk=0;pk<4;pk++){var L=st.log[pr][pk];gp.appendChild(el("i","pip"+(L===1?" ok":L===0?" bad":"")))}pg.appendChild(gp)}
 ps.appendChild(pg);var prt=el("div","prt"),pbn=el("button","pausebtn","Pause");pbn.type="button";pbn.setAttribute("aria-label","Pause the game and come back later");pbn.onclick=pauseGame;prt.appendChild(el("span","pscore",st.score+" / 75"));prt.appendChild(pbn);ps.appendChild(prt);S.appendChild(ps);
-S.appendChild(el("p","tag",st.step===0?"Starter for ten. "+DAY.sub+". Round "+(st.r+1)+" of 3":"Bonus "+st.step+" of 3 on "+set.t+". Five points"));
+S.appendChild(el("p","tag",st.step===0?"Starter for ten. "+DAY.sub+". Round "+(st.r+1)+" of 3":"Bonus "+st.step+" of 3 on "+set.t+(st.log[st.r][0]===0?". Two points":". Five points")));
 S.appendChild(el("p","q",q.q));
 if(q.img){var f=el("figure"),im=el("img");im.src=q.img;im.alt=q.alt||"Picture for this question";f.appendChild(im);if(q.cap)f.appendChild(el("figcaption","",q.cap));S.appendChild(f)}
 if(q.audio){var sw=el("div","snd"),au=el("audio"),sn=el("p","sn","Press play to hear the first 15 seconds. You can replay it as often as you like.");au.controls=true;au.preload="none";au.src=q.audio.split("#")[0]+"#t=0,15";au.setAttribute("aria-label","Audio extract for this question");
@@ -311,7 +315,7 @@ opts.forEach(function(o,i){var b=el("button","opt");b.type="button";b.appendChil
 if(fb){b.disabled=true;if(o===q.a)b.className+=" ok";else if(o===st.last.pick)b.className+=" bad";else b.className+=" dim"}
 else b.onclick=function(){answer(o)};box.appendChild(b)});S.appendChild(box);
 if(fb){var ok=st.last.ok;
-S.appendChild(el("p","fb "+(ok?"ok":"bad"),ok?(st.step===0?"Correct. Ten points, and three bonus questions on "+set.t+".":"Correct. Five points."):"Not this time. The answer was "+q.a+"."+(st.step===0?" No bonus questions this round.":"")));
+S.appendChild(el("p","fb "+(ok?"ok":"bad"),ok?(st.step===0?"Correct. Ten points, and three bonus questions on "+set.t+".":(st.log[st.r][0]===0?"Correct. Two points.":"Correct. Five points.")):"Not this time. The answer was "+q.a+"."+(st.step===0?(halfOn()?" You can still play the bonuses, for two points each.":" No bonus questions this round."):"")));
 clearTimeout(adv);adv=setTimeout(advance,ok?(st.step===0?2000:1200):2400)}}
 var WD=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 var LV=["Easy","Medium","Hard","Very hard"];
@@ -358,7 +362,7 @@ var rb=el("button","go","Resume");rb.onclick=function(){if(rb.disabled)return;rb
 if(AU.on&&!AU.user&&!arch){var pg2=el("p","foot","");pg2.appendChild(document.createTextNode("Want to carry on from another device? "));var pa2=el("a","","Sign in");pa2.href="#account";pg2.appendChild(pa2);pg2.appendChild(document.createTextNode(" to keep your games on every device."));S.appendChild(pg2)}return}
 S.appendChild(el("h2","",DAY.n));
 var lv=el("p","lvl");lv.appendChild(el("span","","Quiz No. "+DAY.no+" \u00b7 Difficulty: "+lvLab(DAY)));lv.appendChild(el("span","dots"," "+dots(DAY.lv,DAY.of)));S.appendChild(lv);
-S.appendChild(el("p","stand","Answer three starter questions for 10 points each. Get a starter right and you win three bonus questions on a set topic, worth 5 points each. That\u2019s twelve questions and 75 points in all. No conferring."));
+S.appendChild(el("p","stand","Answer three starter questions for 10 points each. "+(halfOn()?"Each comes with three bonus questions on a set topic, worth 5 points each if you got the starter right and 2 if you didn\u2019t.":"Get a starter right and you win three bonus questions on a set topic, worth 5 points each.")+" That\u2019s twelve questions and 75 points in all. No conferring."));
 var sk=curStreak();if(!arch&&sk>0)S.appendChild(el("p","foot","\ud83d\udd25 Current streak: "+sk+(sk===1?" day":" days")+". Keep it going."));
 var b=el("button","go","Begin");
 function go1(){var p=getProf();if(p&&!arch)st.prof=p;st.started=true;st.t0=Date.now();save();render()}
@@ -477,12 +481,12 @@ rt.onclick=function(){submitScore(paint);paint()};
 box.appendChild(msg);box.appendChild(rn);box.appendChild(rsi);if(!st.prof){v.textContent="Join the leaderboard"}box.appendChild(v);if(st.prof)box.appendChild(rt);S.appendChild(box);
 PAINT=paint;if(!st.submitted&&!subbing){submitScore(paint)}paint()}
 var retryT=0,PAINT=null,JD=false,adv=0,SITE="https://starter-for-ten.vercel.app";
-function lastStep(){return st.r===2&&(st.step===3||(st.step===0&&!st.last.ok))}
+function lastStep(){return st.r===2&&(st.step===3||(st.step===0&&!st.last.ok&&!halfOn()))}
 function NP(n){try{return window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins[n]||null}catch(e){return null}}
 function buzz(ok){var H=NP("Haptics");if(H)try{H.notification({type:ok?"SUCCESS":"ERROR"})}catch(e){}}
-function answer(o){var q=cur(),ok=o===q.a;buzz(ok);st.log[st.r][st.step]=ok?1:0;if(ok)st.score+=st.step===0?10:5;st.last={ok:ok,pick:o};if(!st.picks)st.picks=[[],[],[]];st.picks[st.r][st.step]=o;st.phase="fb";save();render()}
+function answer(o){var q=cur(),ok=o===q.a;buzz(ok);st.log[st.r][st.step]=ok?1:0;if(ok)st.score+=st.step===0?10:st.log[st.r][0]===0?2:5;st.last={ok:ok,pick:o};if(!st.picks)st.picks=[[],[],[]];st.picks[st.r][st.step]=o;st.phase="fb";save();render()}
 function advance(){clearTimeout(adv);if(st.phase!=="fb"||(VIEW!=="game"&&VIEW!=="play"))return;var ok=st.last.ok;
-if(st.step===0&&ok){st.step=1}else if(st.step>0&&st.step<3){st.step++}else{if(st.r===2){st.done=true;st.t1=Date.now();JD=true}else{st.r++;st.step=0}}
+if(st.step===0&&(ok||halfOn())){st.step=1}else if(st.step>0&&st.step<3){st.step++}else{if(st.r===2){st.done=true;st.t1=Date.now();JD=true}else{st.r++;st.step=0}}
 st.phase="ask";save();if(st.done)pushNow();render()}
 function stats(){try{return JSON.parse(localStorage.getItem("uc:stats"))||{}}catch(e){return{}}}
 function dayBefore(d){return new Date(keyN(d)*864e5-864e5).toISOString().slice(0,10)}
@@ -493,7 +497,7 @@ try{localStorage.setItem("uc:stats",JSON.stringify(s0))}catch(e){}}
 function confetti(S){var c=el("div","confetti");c.setAttribute("aria-hidden","true");for(var i=0;i<64;i++){var p=el("i");p.style.left=(Math.random()*100)+"%";p.style.animationDelay=(Math.random()*0.9)+"s";p.style.transform="rotate("+Math.floor(Math.random()*360)+"deg)";c.appendChild(p)}
 S.appendChild(c);setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(c)},4200)}
 var MODALS={
-how:["How to play",[["p","Each day brings a new quiz of twelve multiple-choice questions."],["ol",["Answer three starter questions on one subject. Each is worth 10 points.","Get a starter right and you win three bonus questions on a different topic, worth 5 points each.","Get a starter wrong and you move straight on to the next round.","The most you can score is 75 points."]],["p","There is no Next button: the game moves on by itself. No conferring."],["p","Sign in is optional. Without it you can still play, but the archive of past quizzes is for registered players. Archive games and previews never count towards the leaderboards."]]],
+how:["How to play",[["p","Each day brings a new quiz of twelve multiple-choice questions."],["ol",["Answer three starter questions on one subject. Each is worth 10 points.","Get a starter right and you win three bonus questions on a different topic, worth 5 points each.",HALF_NOW?"Get a starter wrong and you can still play the three bonuses, worth 2 points each.":"Get a starter wrong and you move straight on to the next round.","The most you can score is 75 points."]],["p","There is no Next button: the game moves on by itself. No conferring."],["p","Sign in is optional. Without it you can still play, but the archive of past quizzes is for registered players. Archive games and previews never count towards the leaderboards."]]],
 about:["About",[["p","Starter for Ten is a daily quiz in the spirit of a university quiz show. A new quiz appears every day at midnight, UK time, and the questions get harder as the week goes on."],["p","Each quiz has a name and a difficulty rating. Climb the weekly leaderboard, or play for your university or college."],["p","It is an independent game and is not affiliated with any broadcaster or programme."]]],
 priv:["Privacy",[["p","A plain-language summary of what this game keeps."],["ul",["Playing needs no account. Without one, your progress and streak stats are stored only in your own browser.","If you sign in, your games and scores are also saved to your account so they are the same on every device. They are not shown to other players.","If you play for the leaderboard, the username and university you choose, and your scores, are stored and shown publicly on the leaderboards.","If you sign in, your email address is held by our sign-in provider so that you can sign in. It is not shown to other players. Signing in with Google shares only your email address with us.","We use anonymous, cookie-free page-view statistics to see how many people play."]]]]};
 function openModal(k){var m=MODALS[k],d=document.getElementById("dlg");if(!m||!d)return;d.innerHTML="";var h=el("h2","",m[0]);h.id="dlgt";d.appendChild(h);
@@ -509,7 +513,7 @@ low:["Middling. Neither disgrace nor distinction, which is in its way an achieve
 poor:["Well. That was a performance. I\u2019ll say no more.","Come along, we haven\u2019t got all day, and neither, it seems, did you."],
 bad:["I\u2019m told there were four options each time. Plainly that didn\u2019t help.","A bold strategy, answering without any knowledge. It is not working."],
 zero:["Nothing. Not a single point. I\u2019d ask whether you read the questions, but I fear the answer.","Remarkable, in its own way. Do come back tomorrow."]};
-function quip(sc,k){var g=sc>=75?QUIPS[75]:sc>=65?QUIPS.hi:sc>=50?QUIPS.mid:sc>=35?QUIPS.low:sc>=20?QUIPS.poor:sc>=5?QUIPS.bad:QUIPS.zero;return g[keyN(k)%g.length]}
+function quip(sc,k){var g=sc>=75?QUIPS[75]:sc>=65?QUIPS.hi:sc>=50?QUIPS.mid:sc>=35?QUIPS.low:sc>=20?QUIPS.poor:sc>0?QUIPS.bad:QUIPS.zero;return g[keyN(k)%g.length]}
 var REV=false,SHOWN={},tickT=0;
 function finish(S){
 if(KEY===LIVE&&!pv()&&!st.counted){recStats();st.counted=true;save()}
@@ -529,13 +533,13 @@ var host=el("div","resbox");buildResult(host,fresh);d.appendChild(host);
 d.onclick=function(e){if(e.target===d)closeModal()};
 if(d.showModal){try{d.showModal()}catch(e){d.setAttribute("open","")}}else d.setAttribute("open","");if(fresh&&st.score===75)confetti(d)}
 function buildResult(S,fresh){var t=rankOf(st.score);
-var lines=st.log.map(function(L,i){var b="";if(L[0]===1)for(var k=1;k<=3;k++)b+=L[k]===1?"🔵":"⚫";else b="🚫";return "Round "+(i+1)+"  "+(L[0]===1?"🟩":"🟥")+"  "+b});
+var lines=st.log.map(function(L,i){var b="";if(hasBonus(L))for(var k=1;k<=3;k++)b+=L[k]===1?"🔵":"⚫";else b="🚫";return "Round "+(i+1)+"  "+(L[0]===1?"🟩":"🟥")+"  "+b});
 var txt="Starter for Ten "+KEY+"\n"+lines.join("\n")+"\nScore: "+st.score+"/75";
 var card=el("div","rcard");card.appendChild(el("p","kick","Starter for Ten · No. "+DAY.no));
 card.appendChild(el("p","when",now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})));
 card.appendChild(el("div","score",st.score+" / 75"));card.appendChild(el("p","rank","Rank: "+t+" "+({Professor:"🎓",Fellow:"📚",Graduate:"🎒",Fresher:"🌱"})[t]));card.appendChild(el("p","quip","“"+quip(st.score,KEY)+"”"));
-st.log.forEach(function(L,i){var r=el("div","rrow");r.appendChild(el("b","","Round "+(i+1)+(L[0]===1?". "+today[i].t:"")));var sp=el("span");
-for(var k=0;k<4;k++){var bx=el("span","box"+(L[k]===1?" ok":L[k]===0?" bad":""),L[k]===1?"✓":L[k]===0?"✗":"");if(k>0&&L[0]===0)bx.style.opacity=".35";sp.appendChild(bx)}r.appendChild(sp);card.appendChild(r)});
+st.log.forEach(function(L,i){var r=el("div","rrow");r.appendChild(el("b","","Round "+(i+1)+(hasBonus(L)?". "+today[i].t:"")));var sp=el("span");
+for(var k=0;k<4;k++){var bx=el("span","box"+(L[k]===1?" ok":L[k]===0?" bad":""),L[k]===1?"✓":L[k]===0?"✗":"");if(k>0&&L[0]===0&&!halfOn())bx.style.opacity=".35";sp.appendChild(bx)}r.appendChild(sp);card.appendChild(r)});
 var bt=el("div","rbtns"),b=el("button","go","Copy result");b.onclick=function(){try{navigator.clipboard.writeText(txt+"\n"+SITE).then(function(){b.textContent="Copied"},function(){b.textContent="Copy failed"})}catch(e){b.textContent="Copy failed"}};bt.appendChild(b);
 if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))){var w=el("a","go wa","Share on WhatsApp");w.href="https://wa.me/?text="+encodeURIComponent(txt+"\n"+SITE);w.target="_blank";w.rel="noopener";bt.appendChild(w)}
 card.appendChild(bt);finalLB(card);S.appendChild(card);
@@ -548,13 +552,13 @@ function reviewView(S){S.appendChild(el("p","kick","Review"));S.appendChild(el("
 S.appendChild(el("p","foot","You scored "+st.score+" of 75. Here is every question you were asked."));
 var bar=el("div","rbtns"),bb=el("button","go alt","Back"),vr=el("button","go","View result");bb.type=vr.type="button";
 bb.onclick=function(){REV=false;window.scrollTo(0,0);render()};vr.onclick=function(){showResult(false)};bar.appendChild(bb);bar.appendChild(vr);S.appendChild(bar);
-today.forEach(function(set,r){var L=st.log[r];S.appendChild(el("h3","rvr","Round "+(r+1)+(L[0]===1?". "+set.t:"")));
-var items=[[set.s,0]];if(L[0]===1)for(var k=1;k<=3;k++)items.push([set.b[k-1],k]);
+today.forEach(function(set,r){var L=st.log[r];S.appendChild(el("h3","rvr","Round "+(r+1)+(hasBonus(L)?". "+set.t:"")));
+var items=[[set.s,0]];if(hasBonus(L))for(var k=1;k<=3;k++)items.push([set.b[k-1],k]);
 items.forEach(function(it){var q=it[0],k=it[1],ok=L[k]===1,pick=st.picks&&st.picks[r]&&st.picks[r][k],d=el("div","rvq");
-d.appendChild(el("p","rvl",k===0?"Starter · 10 points":"Bonus "+k+" · 5 points"));d.appendChild(el("p","rvt",q.q));
+d.appendChild(el("p","rvl",k===0?"Starter · 10 points":"Bonus "+k+(L[0]===0?" · 2 points":" · 5 points")));d.appendChild(el("p","rvt",q.q));
 if(q.img){var f=el("figure"),im=el("img");im.src=q.img;im.alt=q.alt||"Picture for this question";f.appendChild(im);d.appendChild(f)}
 d.appendChild(el("p","rva "+(ok?"ok":"bad"),ok?"Correct: "+q.a:(pick?"You answered "+pick+". The answer was "+q.a+".":"The answer was "+q.a+".")));S.appendChild(d)});
-if(L[0]===0)S.appendChild(el("p","foot","The starter was missed, so there were no bonus questions in this round."))});
+if(!hasBonus(L))S.appendChild(el("p","foot","The starter was missed, so there were no bonus questions in this round."))});
 }
 var TL=["Est. 2026 \u00b7 A daily quiz","Fingers on buzzers. No conferring.","Starter for ten, no conferring","Swot up and play on"];(function(){var e=document.getElementById("est");if(e)e.textContent=TL[keyN(new Date().toISOString().slice(0,10))%TL.length]})();
 var fh=document.getElementById("fl-how"),fa=document.getElementById("fl-about"),fp=document.getElementById("fl-priv");fh.onclick=function(){openModal("how")};fa.onclick=function(){openModal("about")};fp.onclick=function(){openModal("priv")};

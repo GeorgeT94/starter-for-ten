@@ -365,7 +365,7 @@ export default async function handler(req, res) {
 
       const score = Number(b.score);
       const date = String(b.date || "");
-      if (!Number.isInteger(score) || score < 0 || score > 75 || score % 5 !== 0)
+      if (!Number.isInteger(score) || score < 0 || score > 75)
         return res.status(400).json({ error: "Invalid score." });
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date))
         return res.status(400).json({ error: "Invalid date." });
