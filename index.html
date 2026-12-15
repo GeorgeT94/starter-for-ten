@@ -126,9 +126,13 @@ a.go{display:inline-flex;align-items:center;text-decoration:none}
 .score{font:700 4.4rem/1 var(--serif);margin:var(--sp2) 0;color:var(--ink)}
 .rank{font:700 .74rem var(--sans);text-transform:uppercase;letter-spacing:.14em;margin:0 0 var(--sp4)}
 .quip{font:italic 400 1.05rem/1.4 var(--serif);color:var(--mute);margin:0 auto var(--sp4);max-width:28em}
-.rrow{display:grid;grid-template-columns:minmax(0,11.5em) auto;align-items:center;justify-content:center;gap:var(--sp3);margin:var(--sp2) 0;font-size:var(--fs-sm)}
+.rrow{display:grid;grid-template-columns:minmax(0,11.5em) auto 4.6em;align-items:center;justify-content:center;gap:var(--sp3);margin:var(--sp2) 0;font-size:var(--fs-sm)}
 .rrow b{text-align:right;font-weight:600}
 .rrow span{display:flex;gap:var(--sp1)}
+.rrow .pts{font-style:normal;font-weight:700;text-align:left;white-space:nowrap}
+.x2{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:3px;background:var(--accent);color:#fff;font:700 .68rem/1.3 var(--sans);letter-spacing:.03em;vertical-align:1px}
+.box.dbl{box-shadow:inset 0 0 0 2px var(--accent)}
+.rcard .dblnote{margin:var(--sp2) 0 0;color:var(--mute);font-size:.8rem}.rcard .dblnote .x2{margin:0 4px 0 0}
 .rbtns{display:flex;gap:var(--sp3);justify-content:center;flex-wrap:wrap;margin-top:var(--sp4)}
 .rbtns .go,.rbtns .alt{margin:0}
 .rcard .lbx{margin-top:var(--sp4);padding-top:var(--sp3);border-top:1px solid var(--line)}.rcard .lbx .go{margin-top:var(--sp2)}.rcard .lbx .foot{margin:0 0 var(--sp2)}
@@ -296,7 +300,10 @@ for(var k=0;k<4;k++){var td=el("td"),bx=el("span","box"+(L[k]===1?" ok":L[k]===0
 bx.textContent=L[k]===1?"✓":L[k]===0?"✗":"";if(k>0&&L[0]===0&&!halfOn())bx.style.opacity=".35";td.appendChild(bx);tr.appendChild(td)}b.appendChild(tr)});t.appendChild(b)}
 function pvBar(){var b=document.getElementById("pvbar"),on=pv()&&(VIEW==="game"||VIEW==="play");b.hidden=!on;if(on)b.textContent="Preview mode: "+now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+". Nothing is saved and no score is sent to the leaderboard."}
 var LQ="";
-function render(){var S=document.getElementById("stage"),bd=document.getElementById("board");S.innerHTML="";document.body.classList.toggle("playing",!!((VIEW==="game"||VIEW==="play")&&st&&st.started&&!st.done&&!st.paused));pvBar();S.setAttribute("data-fade","1");S.setAttribute("data-r",(VIEW==="game"||VIEW==="play")&&st&&st.started&&!st.done?st.r:0);
+// The fade-in plays only when the screen really changes: a redraw of the same screen (e.g. once sign-in or saved
+// games load) swaps the content in place without animating again, which used to make the page flash on load.
+var LSK="";
+function render(){clearTimeout(sayT);var S=document.getElementById("stage"),bd=document.getElementById("board");S.innerHTML="";document.body.classList.toggle("playing",!!((VIEW==="game"||VIEW==="play")&&st&&st.started&&!st.done&&!st.paused));pvBar();var sk=VIEW+"|"+KEY+"|"+(st?(st.started?"s":"")+(st.paused?"p":"")+(st.done?"d":"")+(REV?"r":""):"");S.setAttribute("data-fade",sk!==LSK?"1":"0");LSK=sk;S.setAttribute("data-r",(VIEW==="game"||VIEW==="play")&&st&&st.started&&!st.done?st.r:0);
 if(VIEW==="acct"){bd.hidden=true;return acctView(S)}
 if(VIEW==="lb"){bd.hidden=true;return lbView(S)}
 if(VIEW==="archive"){bd.hidden=true;return archiveView(S)}
@@ -447,7 +454,9 @@ function nav(){var n=document.getElementById("navin");n.innerHTML="";
 var sn=document.getElementById("subnav"),si=document.getElementById("subin");si.innerHTML="";sn.hidden=VIEW!=="lb";if(VIEW==="lb")[["day","Today"],["week","This week"],["uni","Universities"]].forEach(function(x){var a=el("a",LBT===x[0]?"on":"",x[1]);a.href="#leaderboard-"+x[0];if(LBT===x[0])a.setAttribute("aria-current","page");si.appendChild(a)});
 if(AU.on){var on=VIEW==="acct",ac=el("a","acct"+(on?" on":""),AU.user?(AU.prof?AU.prof.u:"Account"):"Sign in");ac.href="#account";if(on)ac.setAttribute("aria-current","page");n.appendChild(ac)}}
 function setView(){var h=(location.hash||"").slice(1),m=/^archive-(\d{4}-\d{2}-\d{2})$/.exec(h);var lm=/^leaderboard(?:-(day|week|uni))?$/.exec(h);if(lm)LBT=lm[1]||"day";VIEW=h==="account"?"acct":lm?"lb":h==="archive"?"archive":m?"play":"game";return m?m[1]:""}
-function say(t){document.getElementById("board").hidden=true;var S=document.getElementById("stage");S.innerHTML="";var d=el("div","empty");d.appendChild(el("p","stand",t));S.appendChild(d)}
+// Loading messages only appear if loading takes a moment, so a quick load goes straight to the page without a flash.
+var sayT=0;function say(t){document.getElementById("board").hidden=true;var S=document.getElementById("stage");S.innerHTML="";clearTimeout(sayT);
+sayT=setTimeout(function(){if(S.childElementCount)return;S.setAttribute("data-fade","1");LSK="";var d=el("div","empty");d.appendChild(el("p","stand",t));S.appendChild(d)},400)}
 function fail(e){document.getElementById("board").hidden=true;var S=document.getElementById("stage");S.innerHTML="";var d=el("div","empty");d.appendChild(el("p","kick","Something went wrong"));d.appendChild(el("p","stand",e.message));var b=el("button","go","Try again");b.onclick=function(){route()};d.appendChild(b);S.appendChild(d)}
 function route(){clearTimeout(adv);closeModal();REV=false;pauseIfPlaying();var tok=++RT,arch=setView();nav();window.scrollTo(0,0);
 if(!LIVE){say("Loading today’s quiz…");return qapi("").then(function(d){LIVE=d.today;QC[d.d]=d;if(tok===RT)go(tok,arch)}).catch(function(e){if(tok===RT)fail(e)})}
@@ -536,13 +545,18 @@ var host=el("div","resbox");buildResult(host,fresh);d.appendChild(host);
 d.onclick=function(e){if(e.target===d)closeModal()};
 if(d.showModal){try{d.showModal()}catch(e){d.setAttribute("open","")}}else d.setAttribute("open","");if(fresh&&st.score===MAX())confetti(d)}
 function buildResult(S,fresh){var t=rankOf(st.score);
-var lines=st.log.map(function(L,i){var b="";if(hasBonus(L))for(var k=1;k<=3;k++)b+=L[k]===1?"🔵":"⚫";else b="🚫";return "Round "+(i+1)+"  "+(L[0]===1?"🟩":"🟥")+"  "+b});
+// A round is "doubled" when its starter was right on a quiz with the new scoring: its bonuses were worth 10, not 5.
+function dbl(L){return L[0]===1&&halfOn()}
+function roundPts(L){var n=L[0]===1?10:0;if(hasBonus(L))for(var k=1;k<=3;k++)if(L[k]===1)n+=bonusPts(L);return n}
+var lines=st.log.map(function(L,i){var b="";if(hasBonus(L))for(var k=1;k<=3;k++)b+=L[k]===1?"🔵":"⚫";else b="🚫";return "Round "+(i+1)+"  "+(L[0]===1?"🟩":"🟥")+"  "+b+(dbl(L)?"  ×2":"")});
 var txt="Starter for Ten "+KEY+"\n"+lines.join("\n")+"\nScore: "+st.score+"/"+MAX();
 var card=el("div","rcard");card.appendChild(el("p","kick","Starter for Ten · No. "+DAY.no));
 card.appendChild(el("p","when",now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})));
 card.appendChild(el("div","score",st.score+" / "+MAX()));card.appendChild(el("p","rank","Rank: "+t+" "+({Professor:"🎓",Fellow:"📚",Graduate:"🎒",Fresher:"🌱"})[t]));card.appendChild(el("p","quip","“"+quip(st.score,KEY)+"”"));
 st.log.forEach(function(L,i){var r=el("div","rrow");r.appendChild(el("b","","Round "+(i+1)+(hasBonus(L)?". "+today[i].t:"")));var sp=el("span");
-for(var k=0;k<4;k++){var bx=el("span","box"+(L[k]===1?" ok":L[k]===0?" bad":""),L[k]===1?"✓":L[k]===0?"✗":"");if(k>0&&L[0]===0&&!halfOn())bx.style.opacity=".35";sp.appendChild(bx)}r.appendChild(sp);card.appendChild(r)});
+for(var k=0;k<4;k++){var bx=el("span","box"+(L[k]===1?" ok":L[k]===0?" bad":""),L[k]===1?"✓":L[k]===0?"✗":"");if(k>0&&L[0]===0&&!halfOn())bx.style.opacity=".35";if(k>0&&dbl(L))bx.className+=" dbl";sp.appendChild(bx)}r.appendChild(sp);
+var pt=el("em","pts","+"+roundPts(L));if(dbl(L)){var xb=el("small","x2","×2");xb.title="Double points: bonuses worth 10 each";pt.appendChild(xb)}r.appendChild(pt);card.appendChild(r)});
+if(st.log.some(dbl)){var dn=el("p","dblnote");dn.appendChild(el("small","x2","×2"));dn.appendChild(document.createTextNode("Starter right, so that round\u2019s bonuses scored double: 10 points each."));card.appendChild(dn)}
 var bt=el("div","rbtns"),b=el("button","go","Copy result");b.onclick=function(){try{navigator.clipboard.writeText(txt+"\n"+SITE).then(function(){b.textContent="Copied"},function(){b.textContent="Copy failed"})}catch(e){b.textContent="Copy failed"}};bt.appendChild(b);
 if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))){var w=el("a","go wa","Share on WhatsApp");w.href="https://wa.me/?text="+encodeURIComponent(txt+"\n"+SITE);w.target="_blank";w.rel="noopener";bt.appendChild(w)}
 card.appendChild(bt);finalLB(card);S.appendChild(card);
