@@ -240,7 +240,7 @@ api("GET",null,"?me=1").then(function(j){AU.prof=j.profile||null}).catch(functio
 if(chg&&!AU.prof&&VIEW==="game"&&!(st&&st.started)){location.hash="account";return}
 if(chg||JSON.stringify(AU.prof)!==old){if(VIEW==="acct"||VIEW==="lb"||(st&&!st.started&&VIEW==="game"))render()}})}
 function claim(u,c){return api("POST",{action:"profile",username:u,university:c}).then(function(j){AU.prof=j.profile;try{localStorage.setItem("uc:profile",JSON.stringify(j.profile))}catch(e){}nav();return j.profile})}
-var HALF_FROM="2026-12-21"; // quizzes from this date: a missed starter still gives the bonuses (5 points each), and a correct starter doubles them to 10 each, so the maximum is 120
+var HALF_FROM="2026-12-15"; // quizzes from this date: a missed starter still gives the bonuses (5 points each), and a correct starter doubles them to 10 each, so the maximum is 120
 function halfOn(){return KEY>=HALF_FROM}
 function hasBonus(L){return L[0]===1||(L[0]===0&&halfOn())}
 var HALF_NOW=new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"})>=HALF_FROM;

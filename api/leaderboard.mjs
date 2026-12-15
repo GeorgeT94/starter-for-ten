@@ -367,8 +367,8 @@ export default async function handler(req, res) {
       const date = String(b.date || "");
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date))
         return res.status(400).json({ error: "Invalid date." });
-      // From 21 Dec 2026, bonuses after a correct starter are worth 10, so a perfect game is 120.
-      const maxScore = date >= "2026-12-21" ? 120 : 75;
+      // From 15 Dec 2026, bonuses after a correct starter are worth 10, so a perfect game is 120.
+      const maxScore = date >= "2026-12-15" ? 120 : 75;
       if (!Number.isInteger(score) || score < 0 || score > maxScore)
         return res.status(400).json({ error: "Invalid score." });
       const diff =
