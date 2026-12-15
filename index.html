@@ -279,7 +279,7 @@ ds.forEach(function(x){o.best=Math.max(o.best,x[1]);run=prev&&dayBefore(x[0])===
 try{localStorage.setItem("uc:stats",JSON.stringify(o))}catch(e){}}
 function syncProgress(){var id=AU.user&&AU.user.id;if(!id||syncedFor===id)return;syncedFor=id;
 papi("GET").then(function(r){var sv=r.games||{},up={},ch=false,i,k,d,l;
-Object.keys(sv).forEach(function(d){l=lsGet(d);if(rk(sv[d])>rk(l)){var v=fromServer(sv[d]);lsPut(d,v);if(d===KEY&&!pv()){st=v;ch=true}}else if(rk(l)>rk(sv[d]))up[d]=l});
+Object.keys(sv).forEach(function(d){if(wiped(d,sv[d]))return;l=lsGet(d);if(rk(sv[d])>rk(l)){var v=fromServer(sv[d]);lsPut(d,v);if(d===KEY&&!pv()){st=v;ch=true}}else if(rk(l)>rk(sv[d]))up[d]=l});
 for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf("ucs5:")===0){d=k.slice(5);if(!(d in sv)){l=lsGet(d);if(l&&l.started)up[d]=l}}}
 rebuildStats();var ks=Object.keys(up).slice(0,40);if(ks.length){var g={};ks.forEach(function(x){g[x]=up[x]});papi("POST",{games:g}).catch(function(){})}
 if(DAY&&(ch||(!st.started&&VIEW==="game")))render()}).catch(function(){syncedFor=""})}
@@ -577,6 +577,12 @@ window.addEventListener("online",function(){syncedFor="";try{pushNow()}catch(e){
 window.addEventListener("offline",function(){if(PAINT)try{PAINT()}catch(e){}});
 AUready.then(function(){setTimeout(flushPending,1500)});
 if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})}
+// RESETS: a day whose games were wiped (here, so everyone can replay 15 Dec under the new bonus scoring). A game for that
+// day started before the time given is dropped from this device; api/progress.mjs and api/leaderboard.mjs ignore it too.
+var RESETS={"2026-12-15":Date.parse("2026-12-15T11:21:00Z")};
+function wiped(d,g){return !!(RESETS[d]&&g&&g.started&&(g.t0||0)<RESETS[d])}
+(function(){Object.keys(RESETS).forEach(function(d){var g=lsGet(d);if(!wiped(d,g))return;try{localStorage.removeItem("ucs5:"+d)}catch(e){}
+if(g.counted){var s0=stats();s0.played=Math.max(0,(s0.played||1)-1);if(s0.last===d){s0.streak=Math.max(0,(s0.streak||1)-1);s0.last=s0.streak?dayBefore(d):""}try{localStorage.setItem("uc:stats",JSON.stringify(s0))}catch(e){}}})})();
 loadAuth();route();
 </script>
 </body>

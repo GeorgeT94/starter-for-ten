@@ -287,6 +287,14 @@ async function claimProfile(id, u, c) {
   return prof;
 }
 
+// Days whose scores were wiped (so everyone could replay 15 Dec under the new bonus scoring). A score for such a day
+// only counts if it was sent after the reset, which marks it in p.rs. Nothing is deleted: remove an entry to undo it.
+const RESETS = { "2026-12-15": Date.parse("2026-12-15T11:21:00Z") };
+function fresh(p) {
+  for (const d of Object.keys(RESETS)) if (p.days[d] !== undefined && !(p.rs && p.rs[d])) delete p.days[d];
+  return p;
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   try {
@@ -309,7 +317,7 @@ export default async function handler(req, res) {
       const today = ukToday();
       const week = weekStart(today);
       const raw = (await redis.hgetall("lb:" + week)) || {};
-      const all = Object.values(raw).map(parse);
+      const all = Object.values(raw).map(parse).map(fresh).filter((p) => Object.keys(p.days).length);
       const total = (p) => Object.values(p.days).reduce((a, b) => a + b, 0);
 
       if (view === "day") {
@@ -397,11 +405,12 @@ export default async function handler(req, res) {
 
       const key = "lb:" + weekStart(date);
       const cur = await redis.hget(key, field);
-      const p = cur ? parse(cur) : { u: name, c: uni, days: {} };
+      const p = cur ? fresh(parse(cur)) : { u: name, c: uni, days: {} };
 
       // first submission for a given day counts; later ones are ignored
       if (p.days[date] === undefined) {
         p.days[date] = score;
+        if (RESETS[date]) p.rs = { ...(p.rs || {}), [date]: 1 };
         p.u = name;
         p.c = uni;
         await redis.hset(key, { [field]: JSON.stringify(p) });

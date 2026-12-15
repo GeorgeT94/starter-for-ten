@@ -47,6 +47,9 @@ const parse = (v) => (typeof v === "string" ? JSON.parse(v) : v);
 const ukToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" });
 const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ""));
 const MAX_GAMES_PER_REQUEST = 40;
+// Days whose games were wiped: a game for that day started before the time given is ignored (see RESETS in index.html).
+const RESETS = { "2026-12-15": Date.parse("2026-12-15T11:21:00Z") };
+const wiped = (d, s) => !!(RESETS[d] && s && s.started && (s.t0 || 0) < RESETS[d]);
 const LAUNCH = "2026-11-26"; // the first quiz; nothing earlier can exist, which also bounds how many days one player can store
 
 // Returns a clean copy of a game state, or null if it isn't a believable one.
@@ -106,7 +109,8 @@ export default async function handler(req, res) {
       const games = {};
       for (const [d, v] of Object.entries(all)) {
         try {
-          games[d] = parse(v);
+          const g = parse(v);
+          if (!wiped(d, g)) games[d] = g;
         } catch (e) {}
       }
       return res.status(200).json({ games });
@@ -124,9 +128,10 @@ export default async function handler(req, res) {
       for (const d of dates) {
         if (!isDate(d) || d > today || d < LAUNCH) continue;
         const s = clean(incoming[d]);
-        if (!s) continue;
+        if (!s || wiped(d, s)) continue;
         const cur = (await redis.hget(key, d)) || null;
-        const have = cur ? parse(cur) : null;
+        let have = cur ? parse(cur) : null;
+        if (wiped(d, have)) have = null;
         if (have && rank(have) > rank(s)) {
           out[d] = have; // the stored game is further on: keep it and tell the page
         } else {
