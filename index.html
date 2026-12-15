@@ -126,13 +126,6 @@ a.go{display:inline-flex;align-items:center;text-decoration:none}
 .score{font:700 4.4rem/1 var(--serif);margin:var(--sp2) 0;color:var(--ink)}
 .rank{font:700 .74rem var(--sans);text-transform:uppercase;letter-spacing:.14em;margin:0 0 var(--sp4)}
 .quip{font:italic 400 1.05rem/1.4 var(--serif);color:var(--mute);margin:0 auto var(--sp4);max-width:28em}
-.rrow{display:grid;grid-template-columns:minmax(0,11.5em) auto 4.6em;align-items:center;justify-content:center;gap:var(--sp3);margin:var(--sp2) 0;font-size:var(--fs-sm)}
-.rrow b{text-align:right;font-weight:600}
-.rrow span{display:flex;gap:var(--sp1)}
-.rrow .pts{font-style:normal;font-weight:700;text-align:left;white-space:nowrap}
-.x2{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:3px;background:var(--accent);color:#fff;font:700 .68rem/1.3 var(--sans);letter-spacing:.03em;vertical-align:1px}
-.box.dbl{box-shadow:inset 0 0 0 2px var(--accent)}
-.rcard .dblnote{margin:var(--sp2) 0 0;color:var(--mute);font-size:.8rem}.rcard .dblnote .x2{margin:0 4px 0 0}
 .rbtns{display:flex;gap:var(--sp3);justify-content:center;flex-wrap:wrap;margin-top:var(--sp4)}
 .rbtns .go,.rbtns .alt{margin:0}
 .rcard .lbx{margin-top:var(--sp4);padding-top:var(--sp3);border-top:1px solid var(--line)}.rcard .lbx .go{margin-top:var(--sp2)}.rcard .lbx .foot{margin:0 0 var(--sp2)}
@@ -192,7 +185,6 @@ dialog:has(.resbox){padding:var(--sp4) var(--sp4) var(--sp3);max-height:calc(100
 .resbox .score{font-size:clamp(2.6rem,9dvh,4rem);margin:var(--sp1) 0}
 .resbox .rank{margin:6px 0 var(--sp2)}
 .resbox .quip{font-size:.95rem;line-height:1.35;margin:0 auto var(--sp3)}
-.resbox .rrow{margin:var(--sp1) 0;gap:var(--sp2)}
 .resbox .box{width:22px;height:22px;line-height:22px;font-size:14px}
 .resbox .rbtns{margin-top:var(--sp3)}.resbox .rbtns .go{min-height:42px;padding:var(--sp2) var(--sp4)}
 .resbox .lbx{margin-top:var(--sp3);padding-top:var(--sp2)}.resbox .lbx .go{min-height:42px;margin-top:var(--sp1)}.resbox .lbx .foot{font-size:.8rem;margin:0 0 var(--sp1)}
@@ -200,10 +192,36 @@ dialog:has(.resbox){padding:var(--sp4) var(--sp4) var(--sp3);max-height:calc(100
 .resbox>.foot{margin:var(--sp2) 0 0;font-size:.8rem;text-align:center}
 .dx{width:40px;height:40px;top:4px;right:4px}
 @media (max-height:700px){.resbox .quip,.resbox .when{display:none}}
-@media (max-height:600px){.resbox .rrow{margin:2px 0}.resbox .score{font-size:2.4rem}.resbox .rank{margin-bottom:var(--sp1)}.resbox .stat{padding:4px 2px}.resbox .rbtns,.resbox .lbx,.resbox>.stats{margin-top:var(--sp2)}}
+@media (max-height:600px){.resbox .rrow{padding:5px 2px}.resbox .rounds{margin-bottom:var(--sp2)}.resbox .score{font-size:2.4rem}.resbox .rank{margin-bottom:var(--sp1)}.resbox .stat{padding:4px 2px}.resbox .rbtns,.resbox .lbx,.resbox>.stats{margin-top:var(--sp2)}}
 @media (max-height:700px){body.playing .stick{display:none}body.playing main{padding-top:var(--sp3)}}
 @media (max-width:480px){.nav div{gap:var(--sp3);font-size:.7rem;letter-spacing:.06em}.stats{grid-template-columns:repeat(2,1fr)}.score{font-size:3.4rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.confetti{display:none}}
+/* Results card ("scoresheet"): one quiet header line, the score, the rank, then one ruled line per round.
+   Every round line uses the same four columns (topic, answer dots, x2, points), so the rows line up. */
+.resbox .rcard .kick{color:var(--mute);letter-spacing:.1em;font-size:.68rem}
+.resbox .score .of{font-size:.38em;font-weight:400;color:var(--mute);margin-left:.1em}
+.resbox .rank{letter-spacing:.16em}
+.resbox .quip{margin-bottom:var(--sp3)}
+.rounds{max-width:21em;margin:0 auto;border-bottom:1px solid var(--line);text-align:left}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) 6.4em 1.7em 2.2em;align-items:center;column-gap:var(--sp2);padding:9px 2px;border-top:1px solid var(--line)}
+.rrow .nm{font:600 1rem/1.2 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rrow .dots{display:flex;align-items:center;gap:7px}
+.rrow .dots i{width:11px;height:11px;border-radius:50%;box-sizing:border-box;border:1.5px solid #9a9a9a;background:transparent}
+.rrow .dots i:first-child{margin-right:5px}
+.rrow .dots i.on{background:var(--ink);border-color:var(--ink)}
+.rrow .dots i.dbl{border-color:var(--accent)}
+.rrow .dots i.dbl.on{background:var(--accent)}
+.rrow .dots i.na{border-style:dashed;opacity:.45}
+.rrow .x{font:700 .74rem var(--sans);color:var(--accent);text-align:right}
+.rrow .pt{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.rkey{margin:6px 0 0;font-size:.72rem;color:var(--mute)}.rkey i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-right:5px;vertical-align:0}
+.resbox .brow{display:flex;gap:var(--sp2);justify-content:center;margin-top:var(--sp4)}
+.resbox .brow .go{margin:0;flex:1 1 0;max-width:11em;min-height:46px;padding:var(--sp2) var(--sp3);border-radius:999px;text-transform:none;letter-spacing:0;font-size:.95rem}
+.resbox .brow a.go{justify-content:center}
+.resbox .brow .go+.go{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.resbox .lbx{border:0;margin-top:var(--sp2);padding:0}.resbox .lbx .foot{margin:0;font-size:.78rem}.resbox .lbx .go{margin-top:var(--sp2)}
+.resbox .sline{margin:var(--sp4) 0 0;padding-top:var(--sp3);border-top:1px solid var(--line);font-size:.82rem;color:var(--mute);text-align:center}.resbox .sline b{color:var(--ink);font-weight:700}
+.resbox>.foot{font-size:.78rem;margin-top:var(--sp1)}
 </style>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -474,12 +492,12 @@ var subbing=false,subErr="";
 var subTaken=false;
 function submitScore(done){if(KEY!==LIVE||pv()||st.submitted||subbing||!st.prof||!navigator.onLine)return;subbing=true;subErr="";subTaken=false;
 api("POST",{username:st.prof.u,university:st.prof.c,score:st.score,date:KEY}).then(function(){st.submitted=true;save()}).catch(function(e){subErr=e.message;subTaken=e.status===409&&!AU.user;if(!e.status){subErr="Couldn\u2019t reach the leaderboard. Your score is saved on this device and will be sent automatically.";clearTimeout(retryT);retryT=setTimeout(function(){flushPending()},20000)}}).then(function(){subbing=false;if(done)done()})}
-function finalLB(S){if(pv()){var pb=el("div","lbx"),pa=el("button","go","Play this preview again");pb.appendChild(el("p","foot","Preview mode: this score was not saved or sent to the leaderboard."));pa.onclick=function(){applyDay(QC[KEY]);render()};pb.appendChild(pa);S.appendChild(pb);return}
-if(KEY!==LIVE){var bx=el("div","lbx"),ba=el("a","go","Back to the archive");bx.appendChild(el("p","foot","Archive games don’t count towards the leaderboard."));ba.href="#archive";bx.appendChild(ba);S.appendChild(bx);return}
+function finalLB(S,row){var put=function(bx,btn){(row||bx).appendChild(btn)};if(pv()){var pb=el("div","lbx"),pa=el("button","go","Play again");pb.appendChild(el("p","foot","Preview mode: this score was not saved or sent to the leaderboard."));pa.onclick=function(){applyDay(QC[KEY]);render()};put(pb,pa);S.appendChild(pb);return}
+if(KEY!==LIVE){var bx=el("div","lbx"),ba=el("a","go","Archive");bx.appendChild(el("p","foot","Archive games don’t count towards the leaderboard."));ba.href="#archive";put(bx,ba);S.appendChild(bx);return}
 if(!st.prof){var gp=getProf();if(gp){st.prof=gp;save()}}
-var box=el("div","lbx"),msg=el("p","foot",""),rt=el("button","go alt","Try again"),v=el("button","go","View leaderboard");rt.style.marginLeft="0";v.onclick=function(){location.hash="leaderboard"};
+var box=el("div","lbx"),msg=el("p","foot",""),rt=el("button","go alt","Try again"),v=el("button","go","Leaderboard");rt.style.marginLeft="0";v.onclick=function(){location.hash="leaderboard"};
 function paint(){if(!st.prof){msg.textContent="Join the leaderboard to add your score.";rt.hidden=true;return}
-if(st.submitted){msg.textContent="Your score has been added to this week\u2019s leaderboard.";rt.hidden=true}
+if(st.submitted){msg.textContent="Added to this week\u2019s leaderboard.";rt.hidden=true}
 else if(subbing){msg.textContent="Saving your score\u2026";rt.hidden=true}
 else if(subTaken){msg.textContent="\u201c"+st.prof.u+"\u201d now belongs to a registered player. Choose another name to save your score.";rt.hidden=true;rn.hidden=false;rsi.hidden=false;return}
 else if(!navigator.onLine){msg.textContent="You\u2019re offline. Your score is saved on this device and will be sent when you\u2019re back online.";rt.hidden=true}
@@ -490,7 +508,7 @@ rgo.onclick=function(){var nu=rin.value.trim().replace(/\s+/g," ");if(nu.length<
 rgo.disabled=true;api("GET",null,"?name="+encodeURIComponent(nu)).then(function(j){if(j.taken)throw new Error("That username belongs to a registered player. Try another.")},function(){return 0}).then(function(){st.prof={u:nu,c:st.prof.c};try{localStorage.setItem("uc:profile",JSON.stringify(st.prof))}catch(e){}save();rgo.disabled=false;rin.value="";submitScore(paint);paint()}).catch(function(e){rgo.disabled=false;msg.textContent=e.message})};
 rin.onkeydown=function(e){if(e.key==="Enter")rgo.click()};
 rt.onclick=function(){submitScore(paint);paint()};
-box.appendChild(msg);box.appendChild(rn);box.appendChild(rsi);if(!st.prof){v.textContent="Join the leaderboard"}box.appendChild(v);if(st.prof)box.appendChild(rt);S.appendChild(box);
+box.appendChild(msg);box.appendChild(rn);box.appendChild(rsi);if(!st.prof){v.textContent="Join leaderboard"}put(box,v);if(st.prof)box.appendChild(rt);S.appendChild(box);
 PAINT=paint;if(!st.submitted&&!subbing){submitScore(paint)}paint()}
 var retryT=0,PAINT=null,JD=false,adv=0,SITE="https://starter-for-ten.vercel.app";
 function lastStep(){return st.r===2&&(st.step===3||(st.step===0&&!st.last.ok&&!halfOn()))}
@@ -550,17 +568,21 @@ function dbl(L){return L[0]===1&&halfOn()}
 function roundPts(L){var n=L[0]===1?10:0;if(hasBonus(L))for(var k=1;k<=3;k++)if(L[k]===1)n+=bonusPts(L);return n}
 var lines=st.log.map(function(L,i){var b="";if(hasBonus(L))for(var k=1;k<=3;k++)b+=L[k]===1?"🔵":"⚫";else b="🚫";return "Round "+(i+1)+"  "+(L[0]===1?"🟩":"🟥")+"  "+b+(dbl(L)?"  ×2":"")});
 var txt="Starter for Ten "+KEY+"\n"+lines.join("\n")+"\nScore: "+st.score+"/"+MAX();
-var card=el("div","rcard");card.appendChild(el("p","kick","Starter for Ten · No. "+DAY.no));
-card.appendChild(el("p","when",now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})));
-card.appendChild(el("div","score",st.score+" / "+MAX()));card.appendChild(el("p","rank","Rank: "+t+" "+({Professor:"🎓",Fellow:"📚",Graduate:"🎒",Fresher:"🌱"})[t]));card.appendChild(el("p","quip","“"+quip(st.score,KEY)+"”"));
-st.log.forEach(function(L,i){var r=el("div","rrow");r.appendChild(el("b","","Round "+(i+1)+(hasBonus(L)?". "+today[i].t:"")));var sp=el("span");
-for(var k=0;k<4;k++){var bx=el("span","box"+(L[k]===1?" ok":L[k]===0?" bad":""),L[k]===1?"✓":L[k]===0?"✗":"");if(k>0&&L[0]===0&&!halfOn())bx.style.opacity=".35";if(k>0&&dbl(L))bx.className+=" dbl";sp.appendChild(bx)}r.appendChild(sp);
-var pt=el("em","pts","+"+roundPts(L));if(dbl(L)){var xb=el("small","x2","×2");xb.title="Double points: bonuses worth 10 each";pt.appendChild(xb)}r.appendChild(pt);card.appendChild(r)});
-if(st.log.some(dbl)){var dn=el("p","dblnote");dn.appendChild(el("small","x2","×2"));dn.appendChild(document.createTextNode("Starter right, so that round\u2019s bonuses scored double: 10 points each."));card.appendChild(dn)}
-var bt=el("div","rbtns"),b=el("button","go","Copy result");b.onclick=function(){try{navigator.clipboard.writeText(txt+"\n"+SITE).then(function(){b.textContent="Copied"},function(){b.textContent="Copy failed"})}catch(e){b.textContent="Copy failed"}};bt.appendChild(b);
-if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))){var w=el("a","go wa","Share on WhatsApp");w.href="https://wa.me/?text="+encodeURIComponent(txt+"\n"+SITE);w.target="_blank";w.rel="noopener";bt.appendChild(w)}
-card.appendChild(bt);finalLB(card);S.appendChild(card);
-if(KEY===LIVE&&!pv()){var s0=stats(),g=el("div","stats");[["Played",s0.played||0],["Best",s0.best||0],["Streak",(curStreak()>0?"🔥 ":"")+curStreak()],["Best streak",s0.max||0]].forEach(function(x){var c=el("div","stat");c.appendChild(el("b","",String(x[1])));c.appendChild(el("span","",x[0]));g.appendChild(c)});S.appendChild(g)}
+var card=el("div","rcard");card.appendChild(el("p","kick","No. "+DAY.no+" · "+now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})));
+var sc=el("div","score",String(st.score));sc.appendChild(el("span","of","/"+MAX()));sc.setAttribute("aria-label",st.score+" out of "+MAX());card.appendChild(sc);
+card.appendChild(el("p","rank",t));card.appendChild(el("p","quip","“"+quip(st.score,KEY)+"”"));
+// One line per round: topic, four dots (starter, then the three bonuses), x2 if doubled, points. Doubled bonuses are blue.
+var rs=el("div","rounds");st.log.forEach(function(L,i){var r=el("div","rrow"),nm=hasBonus(L)?today[i].t:"Round "+(i+1),nb=0;
+r.appendChild(el("span","nm",nm));var dt=el("span","dots");dt.setAttribute("aria-hidden","true");
+for(var k=0;k<4;k++){if(k>0&&L[k]===1)nb++;dt.appendChild(el("i",(L[k]===1?"on":"")+(k>0&&dbl(L)?" dbl":"")+(k>0&&!hasBonus(L)?" na":"")))}r.appendChild(dt);
+r.appendChild(el("span","x",dbl(L)?"×2":""));r.appendChild(el("span","pt",String(roundPts(L))));
+r.setAttribute("aria-label",nm+": starter "+(L[0]===1?"right":"missed")+(hasBonus(L)?", "+nb+" of 3 bonuses":"")+(dbl(L)?", double points":"")+", "+roundPts(L)+" points");rs.appendChild(r)});card.appendChild(rs);
+if(st.log.some(dbl)){var ky=el("p","rkey");ky.appendChild(el("i"));ky.appendChild(document.createTextNode("Double points: starter right, bonuses worth 10"));card.appendChild(ky)}
+// Buttons side by side: share (the phone's share sheet where there is one, otherwise copy) and the leaderboard.
+var row=el("div","brow"),canShare=!!navigator.share&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent+(navigator.maxTouchPoints>1?" iPad":"")),b=el("button","go",canShare?"Share":"Copy result");b.type="button";
+b.onclick=function(){if(canShare){navigator.share({text:txt+"\n"+SITE}).catch(function(){});return}try{navigator.clipboard.writeText(txt+"\n"+SITE).then(function(){b.textContent="Copied"},function(){b.textContent="Copy failed"})}catch(e){b.textContent="Copy failed"}};
+row.appendChild(b);card.appendChild(row);finalLB(card,row);S.appendChild(card);
+if(KEY===LIVE&&!pv()){var s0=stats(),g=el("p","sline");[["Played",s0.played||0],["Best",s0.best||0],["Streak",curStreak()],["Best streak",s0.max||0]].forEach(function(x,i){if(i)g.appendChild(document.createTextNode(" · "));g.appendChild(document.createTextNode(x[0]+" "));g.appendChild(el("b","",String(x[1])))});S.appendChild(g)}
 if(KEY!==LIVE||pv())return;
 var m=el("p","foot","");S.appendChild(m);
 function tick(){var n=new Date(),nx=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.floor((nx-n)/1000);m.textContent="Next challenge in "+Math.floor(s/3600)+"h "+String(Math.floor(s%3600/60)).padStart(2,"0")+"m."}
