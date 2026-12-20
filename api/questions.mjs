@@ -852,6 +852,181 @@ const DAYS = [
       ] },
     ],
   },
+  {
+    d: "2026-12-28", n: "Sitcoms and Stegosaurs", lv: 1, lab: "Easiest", of: 6, sub: "Name the sitcom",
+    s: [
+      ["Set in a Torquay hotel and first shown in 1975, which BBC sitcom starred John Cleese as the rude and accident-prone Basil?", "Fawlty Towers", "Porridge", "Dad’s Army", "Steptoe and Son"],
+      ["First shown in 1968, which BBC sitcom followed a Home Guard platoon in the fictional seaside town of Walmington-on-Sea?", "Dad’s Army", "’Allo ’Allo!", "It Ain’t Half Hot Mum", "Blackadder Goes Forth"],
+      ["Set in Peckham in south London, which sitcom starred David Jason as the market trader Del Boy Trotter?", "Only Fools and Horses", "Open All Hours", "Minder", "The Royle Family"],
+    ],
+    r: [
+      { t: "Dinosaurs", b: [
+        ["Which plant-eating dinosaur had three horns on its face and a large bony frill at the back of its head?", "Triceratops", "Stegosaurus", "Ankylosaurus", "Iguanodon"],
+        ["Which dinosaur had two rows of large bony plates along its back and sharp spikes on the end of its tail?", "Stegosaurus", "Triceratops", "Velociraptor", "Brachiosaurus"],
+        ["Born in Lyme Regis in 1799, which fossil hunter became famous for finding ichthyosaur and plesiosaur skeletons on the Dorset coast?", "Mary Anning", "Beatrix Potter", "Florence Nightingale", "Elizabeth Fry"],
+      ] },
+      { t: "Fruit", b: [
+        ["Which fruit is the main ingredient of the Mexican dip guacamole?", "Avocado", "Lime", "Mango", "Papaya"],
+        ["Bitter Seville oranges are traditionally used to make which breakfast preserve?", "Marmalade", "Jam", "Chutney", "Lemon curd"],
+        ["What kind of fruit is a Granny Smith?", "An apple", "A pear", "A plum", "A grape"],
+      ] },
+      { t: "Fairy tales", b: [
+        ["Which Danish writer wrote the fairy tales ‘The Little Mermaid’ and ‘The Ugly Duckling’?", "Hans Christian Andersen", "The Brothers Grimm", "Charles Perrault", "Aesop"],
+        ["In the fairy tale, with how many dwarfs does Snow White live?", "Seven", "Five", "Six", "Eight"],
+        ["In the Brothers Grimm’s tale, what do Hansel and Gretel find in the middle of the forest?", "A house made of bread and cake", "A golden goose", "A magic beanstalk", "A talking mirror"],
+      ] },
+    ],
+  },
+  {
+    d: "2026-12-29", n: "Parks and Paddocks", lv: 2, lab: "Easy to moderate", of: 6, sub: "Name the national park",
+    s: [
+      ["Created in April 1951 as Britain’s first national park, which park lies mostly in Derbyshire and includes the moorland plateau of Kinder Scout?", "The Peak District", "The Lake District", "The Yorkshire Dales", "The North York Moors"],
+      ["Designated in 1951 and made a UNESCO World Heritage Site in 2017, which national park is home to Windermere and Scafell Pike?", "The Lake District", "The Peak District", "Northumberland", "Exmoor"],
+      ["Established in 2002 as Scotland’s first national park, which park contains the largest lake in Great Britain by surface area?", "Loch Lomond and The Trossachs", "The Cairngorms", "Northumberland", "The Broads"],
+    ],
+    r: [
+      { t: "Cheese", b: [
+        ["Which blue cheese, with protected status, may only be made in Derbyshire, Leicestershire and Nottinghamshire?", "Stilton", "Wensleydale", "Cheshire", "Red Leicester"],
+        ["Halloumi, a firm cheese that is often grilled, traditionally comes from which Mediterranean island?", "Cyprus", "Crete", "Sicily", "Malta"],
+        ["Which Italian cheese is the traditional topping of a Margherita pizza?", "Mozzarella", "Parmesan", "Gorgonzola", "Ricotta"],
+      ] },
+      { t: "South America", b: [
+        ["Which is the longest mountain range in the world above sea level, running down the western side of South America?", "The Andes", "The Rockies", "The Himalayas", "The Atlas Mountains"],
+        ["What is the official language of Brazil?", "Portuguese", "Spanish", "French", "Italian"],
+        ["The Galápagos Islands, visited by Charles Darwin aboard HMS Beagle in 1835, belong to which country?", "Ecuador", "Peru", "Chile", "Colombia"],
+      ] },
+      { t: "Horse racing", b: [
+        ["Which famous steeplechase is run each spring at Aintree, near Liverpool?", "The Grand National", "The Derby", "The Cheltenham Gold Cup", "The St Leger"],
+        ["The Derby, first run in 1780, takes place on the Downs of which Surrey town?", "Epsom", "Ascot", "Newmarket", "Cheltenham"],
+        ["Which horse won the Grand National three times, in 1973, 1974 and 1977?", "Red Rum", "Arkle", "Desert Orchid", "Shergar"],
+      ] },
+    ],
+  },
+  {
+    d: "2026-12-30", n: "Musicals and Mushrooms", lv: 3, lab: "Moderate", of: 6, sub: "Name the musical",
+    s: [
+      ["Based on a novel by Gaston Leroux, which Andrew Lloyd Webber musical opened at what was then Her Majesty’s Theatre in London in October 1986?", "The Phantom of the Opera", "Cats", "Evita", "Sunset Boulevard"],
+      ["Based on a novel by Victor Hugo, which musical by Claude-Michel Schönberg and Alain Boublil opened in London in 1985 and became the West End’s longest-running musical?", "Les Misérables", "Miss Saigon", "Martin Guerre", "Notre-Dame de Paris"],
+      ["Which 1957 Broadway musical, with music by Leonard Bernstein and lyrics by Stephen Sondheim, moved the story of Romeo and Juliet to New York’s Upper West Side?", "West Side Story", "Guys and Dolls", "Gypsy", "On the Town"],
+    ],
+    r: [
+      { t: "Fungi", b: [
+        ["What name is given to the mass of branching, thread-like filaments that forms the main body of a fungus, usually hidden in soil or wood?", "Mycelium", "Rhizome", "Stolon", "Cambium"],
+        ["Which prized underground fungi are traditionally hunted in France and Italy with the help of pigs or dogs?", "Truffles", "Morels", "Ceps", "Chanterelles"],
+        ["What is the common name of the poisonous red-capped, white-spotted toadstool often pictured in fairy tales?", "Fly agaric", "Death cap", "Destroying angel", "Chanterelle"],
+      ] },
+      { t: "Napoleon", b: [
+        ["At which battle of December 1805, often called the Battle of the Three Emperors, did Napoleon defeat the armies of Austria and Russia?", "Austerlitz", "Jena", "Wagram", "Borodino"],
+        ["In September 1812 Napoleon’s Grande Armée entered which city, only to begin a disastrous retreat a month later?", "Moscow", "St Petersburg", "Kiev", "Riga"],
+        ["In 1798 Nelson destroyed the French fleet that had carried Napoleon’s army to Egypt, in Aboukir Bay. What is the battle usually called?", "The Battle of the Nile", "The Battle of Trafalgar", "The Battle of Copenhagen", "The Battle of Cape St Vincent"],
+      ] },
+      { t: "Weights and measures", b: [
+        ["How many pounds are there in a stone?", "14", "12", "16", "10"],
+        ["How many yards are there in a mile?", "1,760", "1,500", "2,000", "1,640"],
+        ["The hand, still used to measure the height of horses, is equal to how many inches?", "Four", "Three", "Five", "Six"],
+      ] },
+    ],
+  },
+  {
+    d: "2026-12-31", n: "Novels and Hogmanay", lv: 4, lab: "Hard", of: 6, sub: "Name the novel",
+    s: [
+      ["Which novel by Thomas Hardy, published in 1891, carries the subtitle ‘A Pure Woman Faithfully Presented’?", "Tess of the d’Urbervilles", "Jude the Obscure", "Far from the Madding Crowd", "The Return of the Native"],
+      ["Which 1938 novel by Daphne du Maurier opens with the line ‘Last night I dreamt I went to Manderley again’?", "Rebecca", "Jamaica Inn", "My Cousin Rachel", "Frenchman’s Creek"],
+      ["Which novel by Anne Brontë, published in 1848, tells of Helen Graham, who has fled her drunken and abusive husband?", "The Tenant of Wildfell Hall", "Agnes Grey", "Villette", "Shirley"],
+    ],
+    r: [
+      { t: "Hogmanay", b: [
+        ["‘Auld Lang Syne’, sung at midnight on New Year’s Eve, was written down by Robert Burns. Roughly what does its title mean?", "Times long past", "Old friends forever", "Raise a glass", "Farewell, old year"],
+        ["In Scottish tradition, what is the name for the first person to cross a household’s threshold after midnight on New Year’s Eve?", "The first-footer", "The guiser", "The bellman", "The wassailer"],
+        ["Which Shetland fire festival, held in Lerwick on the last Tuesday of January, ends with the burning of a replica Viking galley?", "Up Helly Aa", "Burning the Clavie", "The Stonehaven Fireballs", "Beltane"],
+      ] },
+      { t: "Glaciers", b: [
+        ["What name is given to a ridge of rock debris deposited along the sides or at the snout of a glacier?", "A moraine", "An arête", "A cirque", "A tarn"],
+        ["What is the name for a deep, bowl-shaped hollow carved by ice at the head of a valley, called a corrie in Scotland and a cwm in Wales?", "A cirque", "A fjord", "A kettle hole", "An esker"],
+        ["The Aletsch Glacier, the largest in the Alps, lies in which country?", "Switzerland", "Austria", "France", "Italy"],
+      ] },
+      { t: "The Hanseatic League", b: [
+        ["Which Baltic port, known as the ‘Queen of the Hanse’, was the leading city of the Hanseatic League?", "Lübeck", "Hamburg", "Bremen", "Danzig"],
+        ["What was the name of the Hanseatic merchants’ walled base in London, on a site now occupied by Cannon Street station?", "The Steelyard", "The Vintry", "The Staple", "The Exchange"],
+        ["In which Norwegian city does Bryggen, a row of wooden wharf buildings from the Hanseatic era, stand?", "Bergen", "Oslo", "Trondheim", "Stavanger"],
+      ] },
+    ],
+  },
+  {
+    d: "2027-01-01", n: "Treaties and Primes", lv: 5, lab: "Very hard", of: 6, sub: "Name the treaty",
+    s: [
+      ["Which treaty of 1713 helped to end the War of the Spanish Succession and gave Britain Gibraltar and Minorca?", "The Treaty of Utrecht", "The Treaty of Rastatt", "The Treaty of Aix-la-Chapelle", "The Treaty of Ryswick"],
+      ["Signed in March 1918 with the Central Powers, which treaty took Bolshevik Russia out of the First World War?", "The Treaty of Brest-Litovsk", "The Treaty of Rapallo", "The Treaty of Riga", "The Treaty of Bucharest"],
+      ["Signed at a palace in Versailles in June 1920, which treaty left Hungary with less than a third of its pre-war territory?", "The Treaty of Trianon", "The Treaty of Saint-Germain", "The Treaty of Neuilly", "The Treaty of Sèvres"],
+    ],
+    r: [
+      { t: "The Habsburgs", b: [
+        ["Which Holy Roman Emperor abdicated in 1555–56, leaving Spain to his son Philip and the imperial title to his brother Ferdinand?", "Charles V", "Maximilian I", "Rudolf II", "Frederick III"],
+        ["Which Austrian archduke, the younger brother of Franz Joseph, became Emperor of Mexico in 1864 and was executed by firing squad in 1867?", "Maximilian", "Rudolf", "Karl Ludwig", "Franz Ferdinand"],
+        ["Which king, the last of the Spanish Habsburgs, died childless in 1700, setting off the War of the Spanish Succession?", "Charles II", "Philip IV", "Philip V", "Charles III"],
+      ] },
+      { t: "Prime numbers", b: [
+        ["What is the smallest prime number greater than 100?", "101", "103", "107", "109"],
+        ["Primes of the form 2ⁿ − 1 are named after which seventeenth-century French friar and mathematician?", "Marin Mersenne", "Pierre de Fermat", "Blaise Pascal", "René Descartes"],
+        ["Which Greek mathematician gave the earliest known proof that there are infinitely many prime numbers?", "Euclid", "Eratosthenes", "Pythagoras", "Archimedes"],
+      ] },
+      { t: "New Year", b: [
+        ["Which two-faced Roman god of doorways and beginnings gives his name to January?", "Janus", "Saturn", "Terminus", "Vesta"],
+        ["Which march by Johann Strauss I, to which the audience claps along, traditionally ends the Vienna Philharmonic’s New Year’s Concert?", "The Radetzky March", "The Blue Danube", "The Thunder and Lightning Polka", "The Emperor Waltz"],
+        ["Before the calendar reform of 1752, on which day did the legal year begin in England?", "25 March", "1 January", "25 December", "29 September"],
+      ] },
+    ],
+  },
+  {
+    d: "2027-01-02", n: "Emperors and Edges", lv: 6, lab: "Hardest", of: 6, sub: "Name the Roman emperor",
+    s: [
+      ["Proclaimed emperor by his troops at York in 306 on the death of his father, who later refounded Byzantium as his new capital on the Bosphorus?", "Constantine I", "Constantius II", "Maxentius", "Licinius"],
+      ["Which emperor, the son of a freedman and a former urban prefect of Rome, reigned for 87 days in 193 before being killed by the Praetorian Guard?", "Pertinax", "Didius Julianus", "Pescennius Niger", "Clodius Albinus"],
+      ["Which emperor was captured by the Persian king Shapur I after the Battle of Edessa in 260 and died in captivity?", "Valerian", "Gallienus", "Philip the Arab", "Gordian III"],
+    ],
+    r: [
+      { t: "Anglo-Saxon England", b: [
+        ["Which eighth-century king of Mercia is credited with building a great earthwork along the border with Wales?", "Offa", "Penda", "Æthelbald", "Coenwulf"],
+        ["The great ship burial at Sutton Hoo, excavated in 1939, is generally thought to be that of which king of East Anglia, who died in about 624?", "Rædwald", "Sæberht", "Penda", "Edwin"],
+        ["Which daughter of Alfred the Great ruled Mercia as ‘Lady of the Mercians’ from 911 until her death in 918?", "Æthelflæd", "Ælfthryth", "Eadgifu", "Æthelgifu"],
+      ] },
+      { t: "Topology", b: [
+        ["What is the Euler characteristic of the surface of a torus?", "0", "2", "1", "−2"],
+        ["Which German mathematician gives his name to the one-sided surface with a single edge made by joining the ends of a strip after a half-twist?", "August Möbius", "Felix Klein", "Bernhard Riemann", "Carl Friedrich Gauss"],
+        ["Which Russian mathematician proved the Poincaré conjecture and declined the Fields Medal in 2006?", "Grigori Perelman", "Mikhail Gromov", "Vladimir Arnold", "Sergei Novikov"],
+      ] },
+      { t: "Medieval Welsh literature", b: [
+        ["Which collection of medieval Welsh prose tales, made famous in English by Lady Charlotte Guest’s translation, includes ‘Culhwch and Olwen’?", "The Mabinogion", "The Black Book of Carmarthen", "The Book of Taliesin", "Brut y Tywysogion"],
+        ["Born in Ceredigion and active in the mid-fourteenth century, which poet, a master of the cywydd metre, is widely regarded as one of the greatest Welsh poets?", "Dafydd ap Gwilym", "Iolo Goch", "Taliesin", "Aneirin"],
+        ["The early Welsh poem ‘Y Gododdin’, attributed to Aneirin, mourns warriors who fell in an attack on which place?", "Catraeth", "Camlann", "Mount Badon", "Chester"],
+      ] },
+    ],
+  },
+  {
+    d: "2027-01-03", n: "Lines and Lighthouses", lv: 4, lab: "Large puzzle", of: 6, sub: "Name the London Underground line",
+    s: [
+      ["Coloured magenta on the Tube map, which line takes its name from the world’s first underground railway of 1863 and runs out to Amersham and Chesham?", "The Metropolitan line", "The Piccadilly line", "The Jubilee line", "The Central line"],
+      ["Opened in 1979 and named to mark the Queen’s Silver Jubilee two years earlier, which line is shown in grey on the Tube map?", "The Jubilee line", "The Victoria line", "The Bakerloo line", "The Northern line"],
+      ["Opened in stages between 1968 and 1971 and coloured light blue, which line runs from Walthamstow Central to Brixton?", "The Victoria line", "The Northern line", "The Waterloo & City line", "The Piccadilly line"],
+    ],
+    r: [
+      { t: "Lighthouses", b: [
+        ["The Pharos, one of the Seven Wonders of the Ancient World, was a lighthouse at which city?", "Alexandria", "Rhodes", "Halicarnassus", "Ephesus"],
+        ["Which lighthouse keeper’s daughter became a national heroine in 1838 after rowing out with her father to rescue survivors of the ‘Forfarshire’ off the Farne Islands?", "Grace Darling", "Ida Lewis", "Edith Cavell", "Elizabeth Fry"],
+        ["Whose lighthouse on the Eddystone Rocks, completed in 1759, was later dismantled and rebuilt on Plymouth Hoe?", "John Smeaton", "Robert Stevenson", "James Douglass", "Henry Winstanley"],
+      ] },
+      { t: "Famous diaries", b: [
+        ["Which diarist described the Great Fire of London in 1666 and buried his Parmesan cheese in the garden to save it?", "Samuel Pepys", "John Evelyn", "James Boswell", "Francis Kilvert"],
+        ["Whose diary, written while hiding in a secret annexe in Amsterdam, was first published in 1947?", "Anne Frank", "Etty Hillesum", "Corrie ten Boom", "Hannah Senesh"],
+        ["Which fictional diarist, created by Sue Townsend, is aged 13¾ in his first book?", "Adrian Mole", "Nigel Molesworth", "Charles Pooter", "Greg Heffley"],
+      ] },
+      { t: "Famous dogs", b: [
+        ["What is the name of the dog in Enid Blyton’s ‘Famous Five’ books?", "Timmy", "Scamp", "Rover", "Bouncer"],
+        ["What breed of dog is Snoopy in Charles Schulz’s ‘Peanuts’ strip?", "A beagle", "A dachshund", "A basset hound", "A Jack Russell terrier"],
+        ["Which collie found the stolen World Cup trophy wrapped in newspaper in a south London garden in March 1966?", "Pickles", "Lassie", "Bonzo", "Patch"],
+      ] },
+    ],
+  },
 ];
 
 import { timingSafeEqual } from "node:crypto";
