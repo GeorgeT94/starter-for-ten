@@ -940,10 +940,10 @@ const DAYS = [
         ["In Scottish tradition, what is the name for the first person to cross a household’s threshold after midnight on New Year’s Eve?", "The first-footer", "The guiser", "The bellman", "The wassailer"],
         ["Which Shetland fire festival, held in Lerwick on the last Tuesday of January, ends with the burning of a replica Viking galley?", "Up Helly Aa", "Burning the Clavie", "The Stonehaven Fireballs", "Beltane"],
       ] },
-      { t: "Glaciers", b: [
-        ["What name is given to a ridge of rock debris deposited along the sides or at the snout of a glacier?", "A moraine", "An arête", "A cirque", "A tarn"],
-        ["What is the name for a deep, bowl-shaped hollow carved by ice at the head of a valley, called a corrie in Scotland and a cwm in Wales?", "A cirque", "A fjord", "A kettle hole", "An esker"],
-        ["The Aletsch Glacier, the largest in the Alps, lies in which country?", "Switzerland", "Austria", "France", "Italy"],
+      { t: "Not who you think", b: [
+        ["Painted in Delft in 1658 and now in the National Gallery in London, the picture shown is often mistaken for the work of a more famous Delft contemporary of its painter. Who actually painted it?", "Pieter de Hooch", "Johannes Vermeer", "Gabriel Metsu", "Carel Fabritius", { img: "commons:Pieter de Hooch - The Courtyard of a House in Delft.jpg", alt: "A sunlit brick courtyard. A woman stands in a passage leading through to the street while another woman and a small girl cross the yard." }],
+        ["Bought by the Louvre as a Frans Hals, the picture shown was found in 1893 to carry its true painter’s monogram beneath a false Hals signature. Who painted it?", "Judith Leyster", "Frans Hals", "Jan Miense Molenaer", "Dirck Hals", { img: "commons:Leyster, Judith - La Joyeuse Compagnie, 1630, RF 2131.jpg", alt: "A laughing young couple making music and drinking together." }],
+        ["The picture shown, now in the Uffizi, is so close in style to Caravaggio’s own painting of the same biblical scene that it is easily taken for his. Who painted it?", "Artemisia Gentileschi", "Caravaggio", "Orazio Gentileschi", "Bartolomeo Manfredi", { img: "commons:Artemisia Gentileschi - Giuditta decapita Oloferne - Google Art Project.jpg", alt: "Two women hold a bearded man down on a bed while one of them draws a sword across his neck; dramatic light against a dark background." }],
       ] },
       { t: "The Hanseatic League", b: [
         ["Which Baltic port, known as the ‘Queen of the Hanse’, was the leading city of the Hanseatic League?", "Lübeck", "Hamburg", "Bremen", "Danzig"],
